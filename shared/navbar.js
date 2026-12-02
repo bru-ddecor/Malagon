@@ -68,6 +68,31 @@
       const current = document.documentElement.getAttribute('data-theme') || 'dark';
       applyTheme(current === 'dark' ? 'light' : 'dark');
     });
+
+    mostrarSessao();
+  }
+
+  /* ---- Login: troca "Login" por "Sair" quando há alguém logado ---- */
+
+  async function mostrarSessao() {
+    try {
+      const resp = await fetch('/api/auth/eu', { credentials: 'same-origin' });
+      const dados = await resp.json();
+      if (!dados.logado) return; // visitante: continua mostrando "Login"
+
+      const link = document.querySelector('.nav .links a.login');
+      if (!link) return;
+      link.textContent = 'Sair';
+      link.href = '#';
+      link.title = 'Logado como ' + dados.usuario.nome;
+      link.addEventListener('click', async (e) => {
+        e.preventDefault();
+        await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+        window.location.reload();
+      });
+    } catch {
+      /* servidor fora do ar ou página aberta direto do arquivo: mantém "Login" */
+    }
   }
 
   if (document.readyState === 'loading') {

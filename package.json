@@ -1,11 +1,12 @@
 {
   "name": "malagon",
   "version": "1.0.0",
-  "description": "��#\u0000 \u0000M\u0000a\u0000l\u0000a\u0000g\u0000o\u0000n\u0000\r\u0000 \u0000",
+  "description": "Malagon - planejamento de intercâmbio com IA",
   "main": "server.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "start": "node server.js",
+    "conferir-dados": "node backend/dados/conferirDados.js"
   },
   "repository": {
     "type": "git",
@@ -20,6 +21,15 @@
   },
   "homepage": "https://github.com/bru-ddecor/Malagon#readme",
   "dependencies": {
-    "express": "^5.2.1"
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.26.0",
+    "sequelize": "^6.37.8",
+    "sqlite3": "^6.0.1"
+  },
+  "engines": {
+    "node": ">=20.12"
   }
-}
+}
