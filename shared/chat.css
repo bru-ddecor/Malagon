@@ -1,0 +1,59 @@
+/* ========================================================
+   MALAGON — CHAT DA IA (widget flutuante)
+   Usa as variáveis de tema definidas em navbar.css
+   ======================================================== */
+
+.mia-btn {
+  position: fixed; right: 22px; bottom: 22px; z-index: 9998;
+  display: flex; align-items: center; gap: 8px;
+  padding: 13px 18px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--color-logo); color: #fff; font: 600 15px/1 inherit;
+  box-shadow: 0 6px 24px rgba(255,122,0,.35);
+  transition: transform .15s ease;
+}
+.mia-btn:hover { transform: translateY(-2px); }
+
+.mia-painel {
+  position: fixed; right: 22px; bottom: 82px; z-index: 9999;
+  width: min(380px, calc(100vw - 32px)); height: min(560px, calc(100vh - 120px));
+  display: none; flex-direction: column; overflow: hidden;
+  background: var(--bg-card); color: var(--color-text);
+  border: 1px solid var(--color-border); border-radius: 18px;
+  box-shadow: var(--shadow-card), 0 12px 40px rgba(0,0,0,.35);
+}
+.mia-painel.aberto { display: flex; }
+
+.mia-topo {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; border-bottom: 1px solid var(--color-border);
+}
+.mia-topo strong { font-size: 15px; }
+.mia-topo small { display: block; color: var(--color-muted); font-size: 12px; margin-top: 2px; }
+.mia-fechar { background: none; border: 0; color: var(--color-muted); font-size: 22px; cursor: pointer; line-height: 1; }
+
+.mia-msgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.mia-msg { max-width: 86%; padding: 10px 13px; border-radius: 14px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; }
+.mia-msg.ia { align-self: flex-start; background: var(--bg-card-alt); }
+.mia-msg.user { align-self: flex-end; background: var(--color-logo); color: #fff; }
+.mia-msg.erro { align-self: center; background: rgba(220,50,50,.15); color: var(--color-text); font-size: 13px; }
+.mia-msg.digitando { color: var(--color-muted); font-style: italic; }
+
+.mia-sugestoes { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 10px; }
+.mia-sugestoes button {
+  background: var(--bg-card-alt); color: var(--color-text); border: 1px solid var(--color-border);
+  border-radius: 999px; padding: 6px 11px; font-size: 12px; cursor: pointer;
+}
+.mia-sugestoes button:hover { border-color: var(--color-logo); }
+
+.mia-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--color-border); }
+.mia-form input {
+  flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; font-size: 14px;
+  background: var(--bg-input); color: var(--color-text); border: 1px solid var(--color-border); outline: none;
+}
+.mia-form input:focus { border-color: var(--color-logo); }
+.mia-form button {
+  flex-shrink: 0; padding: 0 16px; border: 0; border-radius: 10px; cursor: pointer;
+  background: var(--color-logo); color: #fff; font-weight: 600;
+}
+.mia-form button:disabled { opacity: .5; cursor: not-allowed; }
+.mia-rodape { padding: 0 14px 10px; font-size: 11px; color: var(--color-muted2); text-align: center; }

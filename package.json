@@ -1,7 +1,7 @@
 {
   "name": "malagon",
   "version": "1.0.0",
-  "description": "��#\u0000 \u0000M\u0000a\u0000l\u0000a\u0000g\u0000o\u0000n\u0000\r\u0000 \u0000",
+  "description": "Malagon - planejamento de intercâmbio com IA",
   "main": "server.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
@@ -21,5 +21,8 @@
   "homepage": "https://github.com/bru-ddecor/Malagon#readme",
   "dependencies": {
     "express": "^5.2.1"
+  },
+  "engines": {
+    "node": ">=20.12"
   }
-}
+}
