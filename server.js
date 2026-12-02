@@ -47,7 +47,13 @@ app.use((erro, req, res, next) => {
   res.status(status).json({ mensagem: status >= 500 ? "Erro inesperado no servidor." : "Requisição inválida." });
 });
 
-await iniciarBanco(); //Conecta no banco e cria as tabelas antes de aceitar requisições
+//Conecta no banco e cria as tabelas antes de aceitar requisições.
+//Se o banco não responder, o servidor para (a mensagem curta já saiu no log, sem senha).
+try {
+  await iniciarBanco();
+} catch {
+  process.exit(1);
+}
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {

@@ -1,11 +1,24 @@
 # Configuração do Render (https://render.com) para o Malagon.
 # Usado pela opção "Blueprint" do Render: ele lê este arquivo e cria o serviço sozinho.
 # NENHUM segredo fica aqui: as chaves são preenchidas no painel do Render.
+
+# Banco PostgreSQL grátis do Render (1 GB).
+# ATENÇÃO: o banco grátis EXPIRA 30 dias depois de criado (há mais 14 dias de carência
+# para passar a um plano pago; depois disso ele é apagado). Veja o README.
+databases:
+  - name: malagon-db
+    plan: free
+    region: oregon        # o banco e o site precisam estar na MESMA região
+    databaseName: malagon
+    user: malagon
+    ipAllowList: []       # lista vazia = só o próprio Render acessa (nada de acesso pela internet)
+
 services:
   - type: web
     name: malagon
     runtime: node
-    plan: free              # grátis: "dorme" sem uso e NÃO tem disco persistente (veja o README)
+    plan: free              # grátis: "dorme" sem uso; os dados ficam no Postgres, então não se perdem
+    region: oregon          # mesma região do banco
     branch: main
     buildCommand: npm ci    # instala as dependências exatamente como no package-lock.json
     startCommand: npm start
@@ -27,10 +40,8 @@ services:
         value: "3"
       - key: IA_LIMITE_GLOBAL_DIA
         value: "300"
-      - key: DB_STORAGE
-        value: malagon.sqlite # com disco persistente (plano pago), troque para /var/data/malagon.sqlite
-    # Disco persistente (só em plano pago). Para usar, mude "plan" acima e tire os # das linhas abaixo:
-    # disk:
-    #   name: dados
-    #   mountPath: /var/data
-    #   sizeGB: 1
+      - key: DATABASE_URL
+        fromDatabase:       # o Render preenche sozinho com a URL INTERNA do banco acima
+          name: malagon-db
+          property: connectionString
+      # DB_SSL não é necessário: a conexão interna do Render não exige SSL.

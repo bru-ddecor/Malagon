@@ -19,11 +19,16 @@ npm start                # http://localhost:3000
 - A chave fica só no servidor (.env, nunca no GitHub).
 
 ## Banco de dados (Sequelize)
-- Configuração: backend/config/database.js (lê `DB_DIALECT`, `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` do .env)
-- **SQLite (padrão):** um arquivo só, no caminho de `DB_STORAGE` (padrão `malagon.sqlite`, fora do Git). A pasta é criada se não existir.
-  - ⚠️ **SQLite sem disco persistente PERDE OS DADOS quando o servidor reinicia.** No Render grátis isso acontece a cada deploy e sempre que o site "dorme" (cerca de 15 min sem acesso): contas, feedbacks e universidades cadastradas somem. Para guardar dados de verdade, use um disco persistente (plano pago do Render, `DB_STORAGE=/var/data/malagon.sqlite`) ou MySQL.
-- **MySQL:** `DB_DIALECT=mysql` + `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` (e `DB_SSL=true` se o provedor exigir conexão criptografada). O Render não oferece MySQL; seria um serviço externo. *O MySQL ainda não foi testado neste projeto.*
-- Modelos: backend/models (Universidade, Usuario, ProgressoVisto, FeedbackIA). As tabelas são criadas ao iniciar o servidor.
+Configuração: `backend/config/database.js`. O mesmo código funciona em 3 bancos; ele escolhe assim:
+
+1. **PostgreSQL** — se a variável `DATABASE_URL` existir (é o que usamos no Render).
+   - `DB_SSL=true` liga a criptografia e confere o certificado. A URL **interna** do Render não precisa; a URL **externa** (acessar o banco de fora do Render) exige.
+   - Os dados ficam no servidor de banco, **não** no site: as contas sobrevivem quando o site dorme, reinicia ou recebe deploy novo.
+2. **SQLite** — padrão quando não há `DATABASE_URL` (desenvolvimento e testes). Um arquivo só, em `DB_STORAGE` (padrão `malagon.sqlite`, fora do Git).
+   - ⚠️ Só para quem **não** usar Postgres: numa hospedagem sem disco persistente (como o Render grátis), o arquivo é **apagado** a cada reinício, deploy ou sono do site, e as contas somem.
+3. **MySQL** — opcional: `DB_DIALECT=mysql` + `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` (e `DB_SSL=true` se o provedor exigir). *Ainda não testado neste projeto.*
+
+Tabelas (modelos em `backend/models`): `usuarios`, `universidades`, `progresso_visto`, `feedback_ia`. Elas são criadas sozinhas quando o servidor liga. Isso é **idempotente**: ligar o servidor de novo só cria o que falta; nunca apaga tabela nem dados. (Se a tabela de universidades estiver vazia, ele coloca a Universidade de Málaga como exemplo.)
 
 ## API
 | Método | Rota | Login? | O que faz |
@@ -57,7 +62,15 @@ npm start                # http://localhost:3000
 
 ## Antes de começar: entenda o plano grátis
 - **Ele "dorme":** depois de uns 15 minutos sem ninguém acessar, o site desliga. O próximo acesso demora perto de 1 minuto para acordar. **No dia da banca, abra o site uns minutos antes.**
-- **Ele não guarda arquivos:** o banco SQLite fica num arquivo, e esse arquivo **é apagado** quando o site dorme, reinicia ou recebe deploy novo. Ou seja: **contas criadas somem**. Para a demonstração, crie as contas logo antes de apresentar. Para usar de verdade (vender), é preciso um plano pago com disco persistente ou um banco MySQL externo.
+- **O banco é um PostgreSQL grátis do Render (1 GB):** as contas ficam guardadas nele e **sobrevivem** quando o site dorme, reinicia ou recebe deploy novo.
+- ⚠️ **O Postgres grátis EXPIRA 30 dias depois de criado.** Depois disso há 14 dias de carência; se nada for feito, o banco (com todas as contas) é perdido. **Anote a data de criação e a de expiração** (aparecem na página do banco no Render):
+  - Criado em: ____/____/______ · Expira em: ____/____/______ · Fim da carência: ____/____/______
+  - Exemplo: criado em 03/12/2026 → expira por volta de 02/01/2027 → carência até por volta de 16/01/2027. **Dá folga para a banca de 08/12.** Confira as datas reais no painel.
+
+### O que fazer antes de o Postgres grátis expirar
+- **Opção 1 — pagar (mais simples, mantém tudo):** na página do banco **malagon-db** no Render, mude para um plano pago (*Upgrade*/*Change plan*). Nada precisa mudar no site. Confira o preço no Render antes.
+- **Opção 2 — começar de novo, grátis:** crie um novo Postgres grátis no Render e troque a variável `DATABASE_URL` do site pela *Internal Database URL* dele. As tabelas são criadas sozinhas, mas **o banco começa vazio** (contas antigas não vêm junto; refaça as contas de admin).
+- **Opção 3 — levar os dados para outro banco:** exige exportar e importar o banco (ferramentas como `pg_dump`). Peça ajuda ao desenvolvedor do grupo; não dá para fazer só pelo navegador.
 
 ## Passo 0 — O código precisa estar na `main`
 O Render vai usar a branch `main` do repositório `lucasfreirecardozo-ops/malagon-app`. Junte as branches das etapas na `main` (pelos Pull Requests no GitHub) antes de criar o serviço. Como cada etapa foi criada em cima da anterior, a `etapa-7-deploy` já contém todas.
@@ -66,11 +79,12 @@ O Render vai usar a branch `main` do repositório `lucasfreirecardozo-ops/malago
 1. Entre em **render.com** e crie uma conta usando **"GitHub"** (é o mais fácil).
 2. Quando o Render pedir, autorize o acesso ao repositório **`malagon-app`**.
 3. No painel, clique em **New +** → **Blueprint**.
-4. Escolha o repositório **`lucasfreirecardozo-ops/malagon-app`**. O Render vai ler o arquivo `render.yaml` e mostrar o serviço **malagon** (plano Free).
+4. Escolha o repositório **`lucasfreirecardozo-ops/malagon-app`**. O Render vai ler o arquivo `render.yaml` e mostrar **dois itens**: o banco **malagon-db** (PostgreSQL, Free) e o site **malagon** (Web Service, Free). A `DATABASE_URL` do site é ligada ao banco sozinha.
 5. Ele vai pedir as variáveis marcadas para preencher:
    - **`ADMIN_EMAILS`**: o seu e-mail (e de quem mais for admin), separados por vírgula. Ex.: `voce@gmail.com,colega@gmail.com`
    - **`ANTHROPIC_API_KEY`**: **deixe em branco** enquanto não tiver chave. Se o Render não deixar em branco, coloque qualquer coisa e depois **apague essa variável** em *Environment* (com valor falso, a IA mostra "indisponível" em vez de "ainda não configurada").
-6. Clique em **Apply** (ou *Create*). O primeiro deploy leva alguns minutos. Acompanhe em **Logs**; quando aparecer `Servidor rodando`, está no ar.
+6. Clique em **Apply** (ou *Create*). O primeiro deploy leva alguns minutos. Acompanhe em **Logs**; devem aparecer `Banco conectado: PostgreSQL (DATABASE_URL)` e depois `Servidor rodando`.
+7. **Anote as datas do banco** (página do **malagon-db**) no espaço da seção "Antes de começar", lá em cima.
 
 As outras variáveis já vêm prontas do `render.yaml`:
 | Variável | Valor | Para quê |
@@ -80,11 +94,17 @@ As outras variáveis já vêm prontas do `render.yaml`:
 | `JWT_SECRET` | gerado pelo Render | segredo do login; ninguém precisa digitar |
 | `IA_LIMITE_VISITANTE` | `3` | perguntas/dia de quem não tem conta |
 | `IA_LIMITE_GLOBAL_DIA` | `300` | teto de perguntas/dia no site todo (custo) |
-| `DB_STORAGE` | `malagon.sqlite` | arquivo do banco (no plano grátis, temporário) |
+| `DATABASE_URL` | ligada ao banco **malagon-db** | endereço interno do Postgres (tem senha: nunca compartilhe) |
 
 Para mudar qualquer uma depois: serviço **malagon** → **Environment** → editar → **Save** (o site reinicia sozinho).
 
-**Plano B (sem Blueprint):** *New +* → *Web Service* → escolha o repositório → Branch `main`, Runtime `Node`, Build Command `npm ci`, Start Command `npm start`, Instance Type `Free` → em *Environment Variables* adicione as variáveis da tabela acima (para `JWT_SECRET` use o botão *Generate*, se aparecer) → em *Advanced*, Health Check Path `/saude` → *Create Web Service*.
+### Plano B (sem Blueprint, tudo à mão)
+Use se o Blueprint der erro (o `render.yaml` foi escrito seguindo o formato do Render, mas não pôde ser testado no Render de verdade).
+1. **Criar o banco:** *New +* → **Postgres** → Name `malagon-db`, Database `malagon`, User `malagon`, Region **Oregon** (anote: o site precisa ficar na mesma região), Plan **Free** → *Create Database*.
+2. Espere ficar *Available*. Na página do banco, em *Connections*, copie a **Internal Database URL** (começa com `postgresql://`). ⚠️ Ela contém a senha do banco: não mande para ninguém nem coloque no GitHub.
+3. **Criar o site:** *New +* → **Web Service** → escolha o repositório → Branch `main`, Region **Oregon** (a mesma do banco), Runtime `Node`, Build Command `npm ci`, Start Command `npm start`, Instance Type `Free`.
+4. Em *Environment Variables*, adicione as variáveis da tabela acima. Em `DATABASE_URL`, **cole a Internal Database URL**. Em `JWT_SECRET`, use o botão *Generate* (se não houver, peça ao desenvolvedor um texto aleatório de 44+ caracteres). Não coloque `DB_SSL` (a URL interna não precisa).
+5. Em *Advanced*, Health Check Path `/saude` → *Create Web Service*.
 
 ## Passo 2 — Conferir se está vivo
 Abra `https://SEU-SITE.onrender.com/saude` (o endereço aparece no topo da página do serviço). Deve aparecer algo como:
@@ -98,7 +118,7 @@ Abra `https://SEU-SITE.onrender.com/saude` (o endereço aparece no topo da pági
 O site ainda não confirma e-mail. Se um e-mail da lista `ADMIN_EMAILS` ainda não tiver conta, **qualquer pessoa** poderia se cadastrar com ele e virar admin. Por isso:
 1. Abra `https://SEU-SITE.onrender.com/login/login.html` → **Cadastrar-se Agora** → crie a conta com o e-mail que está em `ADMIN_EMAILS`.
 2. Confira: abra `https://SEU-SITE.onrender.com/api/auth/eu` e veja `"admin":true`.
-3. ⚠️ **No plano grátis o banco é apagado quando o site reinicia/dorme**: refaça a conta de admin depois de cada reinício, antes de passar o link para alguém.
+3. Com o Postgres, a conta de admin **continua existindo** quando o site dorme ou reinicia. Só refaça se trocar de banco (por exemplo, quando o Postgres grátis expirar e você criar outro).
 
 ## Ativar o Premium de um usuário (sem mexer no banco)
 Ainda não há cobrança: o admin libera o Premium manualmente.
@@ -129,6 +149,7 @@ Faça na ordem, de preferência numa janela anônima. Marque cada item:
 - [ ] **Chat sem chave:** abra *Pergunte à IA* e envie uma pergunta. Deve aparecer a mensagem *"A IA ainda não está configurada no servidor."* numa caixinha, sem tela de erro nem travamento.
 - [ ] **Universidades:** abra `https://SEU-SITE.onrender.com/universidades`. Deve aparecer uma lista em texto (JSON) com a Universidade de Málaga. A tela **Acadêmico** usa outra fonte (lista Hipo) e deve buscar normalmente.
 - [ ] **Premium:** com a conta admin, ative o Premium da conta de teste (trecho acima) e confira em `/api/auth/eu` (logado com a conta de teste) que `"plano":"premium"`.
+- [ ] **Banco guarda os dados (Postgres):** crie uma conta de teste e anote o e-mail. Depois **force um reinício**: na página do serviço **malagon**, use a opção *Restart service* (se não achar, *Manual Deploy* → *Deploy latest commit* também reinicia) (ou espere uns 20 minutos sem acessar para o site dormir). Quando voltar, entre com a mesma conta: **ela tem que continuar existindo**. Se a conta sumiu, o site está usando SQLite: confira nos *Logs* se aparece `Banco conectado: PostgreSQL` e se a variável `DATABASE_URL` existe.
 - [ ] **Feedback (rota no ar):** no console, rode `fetch("/api/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(r=>r.json()).then(console.log)`. Deve responder *"Envie pergunta, resposta e util (true ou false)."* (a rota está viva e validando).
 
 **Só quando houver chave da IA** (sem chave o chat não responde, então não dá para testar):
