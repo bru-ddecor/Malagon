@@ -1,4 +1,5 @@
 import { iaConfig, PROMPT_SISTEMA } from "../config/ia.js";
+import { montarContexto } from "./contextoIA.js";
 
 // Erro com código HTTP, para o controller responder corretamente.
 export class IaErro extends Error {
@@ -58,7 +59,9 @@ export async function perguntarIA(mensagens) {
             body: JSON.stringify({
                 model: iaConfig.modelo,
                 max_tokens: iaConfig.maxTokensResposta,
-                system: PROMPT_SISTEMA,
+                // Regras da IA + dados do próprio site (custos e checklist de visto),
+                // para a resposta bater com o que o aluno vê nas telas.
+                system: PROMPT_SISTEMA + "\n\n" + montarContexto(mensagens),
                 messages: mensagens
             }),
             signal: AbortSignal.timeout(iaConfig.timeoutMs)

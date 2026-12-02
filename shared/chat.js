@@ -64,6 +64,36 @@
       return m;
     }
 
+    // Botões "útil / não útil" embaixo de cada resposta da IA.
+    // Envia para POST /api/feedback junto com o token que o servidor mandou com a resposta.
+    function botoesFeedback(mensagem, pergunta, resposta, token) {
+      if (!token) return;
+      const caixa = el("div", "mia-feedback");
+      caixa.append(el("span", "", "Esta resposta foi útil?"));
+      const sim = el("button", "", "👍 Útil");
+      const nao = el("button", "", "👎 Não útil");
+      [sim, nao].forEach((b) => {
+        b.type = "button";
+        b.addEventListener("click", async () => {
+          sim.disabled = nao.disabled = true;
+          try {
+            const res = await fetch("/api/feedback", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ pergunta, resposta, util: b === sim, token })
+            });
+            const dados = await res.json().catch(() => ({}));
+            caixa.replaceChildren(el("span", "", res.ok ? "Obrigado pela avaliação!" : (dados.mensagem || "Não foi possível enviar.")));
+          } catch {
+            sim.disabled = nao.disabled = false; // sem conexão: deixa tentar de novo
+          }
+        });
+      });
+      caixa.append(sim, nao);
+      mensagem.appendChild(caixa);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
     adicionar("ia", "Oi! Sou a IA da Malagon. Posso ajudar com país, universidade, custos, visto e documentos. Como posso ajudar?");
 
     async function enviar(texto) {
@@ -92,9 +122,10 @@
           adicionar("erro", dados.mensagem || "Não consegui responder agora.");
         } else {
           historico.push({ role: "assistant", content: dados.resposta });
-          adicionar("ia", dados.resposta);
+          const msgIa = adicionar("ia", dados.resposta);
+          botoesFeedback(msgIa, texto, dados.resposta, dados.feedbackToken);
           if (typeof dados.restantes === "number") {
-            rodape.textContent = `${dados.restantes} pergunta(s) grátis restante(s) hoje. A IA pode errar: confirme vistos e valores nos sites oficiais.`;
+            rodape.textContent = `${dados.restantes} pergunta(s) restante(s) hoje. A IA pode errar: confirme vistos e valores nos sites oficiais.`;
           }
         }
       } catch {

@@ -12,7 +12,9 @@ npm start                # http://localhost:3000
 ## IA
 - Rota: `POST /api/chat` (backend/routes/chatRoutes.js)
 - Prompt e limites: backend/config/ia.js
-- Plano grátis: 5 perguntas/dia (IA_LIMITE_GRATIS no .env)
+- Limite por dia: visitante 3 (por IP), logado grátis 10 (por conta), premium sem limite (`IA_LIMITE_VISITANTE`, `IA_LIMITE_GRATIS`)
+- A IA recebe os dados do próprio site (backend/dados/, cópia de visto.js e financeiro.js) e cita o órgão oficial. Depois de mudar os dados das telas, rode `npm run conferir-dados`.
+- Botão "útil / não útil": `POST /api/feedback` (grava em FeedbackIA; só aceita respostas assinadas pelo servidor)
 - A chave fica só no servidor (.env, nunca no GitHub).
 
 ## Banco de dados (Sequelize)
@@ -30,7 +32,8 @@ npm start                # http://localhost:3000
 | POST | `/api/auth/login` | não | `{ email, senha }` |
 | POST | `/api/auth/logout` | não | apaga o cookie da sessão |
 | GET | `/api/auth/eu` | não | `{ logado, usuario }` |
-| POST | `/api/chat` | não | IA (5 perguntas/dia) |
+| POST | `/api/chat` | não | IA (visitante 3/dia, grátis 10/dia, premium ilimitado) |
+| POST | `/api/feedback` | não | `{ pergunta, resposta, util, token }` avalia uma resposta da IA |
 
 ## Segurança do login
 - Senha com bcrypt (custo 12); só o hash vai para o banco e ele nunca sai na API.
