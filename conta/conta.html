@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha conta | Malagon</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/navbar.css">
+    <link rel="stylesheet" href="conta.css">
+</head>
+<body>
+
+    <main class="conta-wrapper">
+        <h1>Minha conta</h1>
+        <p class="conta-sub">Seus dados e a troca de senha.</p>
+
+        <!-- Mostrado enquanto carrega / para visitante -->
+        <section class="conta-card" id="avisoVisitante" hidden>
+            <p>Você não está logado.</p>
+            <a class="conta-btn" href="../login/login.html">Entrar ou criar conta</a>
+        </section>
+
+        <!-- Dados da conta (preenchidos pelo conta.js) -->
+        <section class="conta-card" id="dadosConta" hidden>
+            <h2>Seus dados</h2>
+            <dl class="conta-dados">
+                <dt>Nome</dt><dd id="contaNome">—</dd>
+                <dt>E-mail</dt><dd id="contaEmail">—</dd>
+                <dt>Plano</dt><dd id="contaPlano">—</dd>
+            </dl>
+        </section>
+
+        <!-- Trocar senha -->
+        <section class="conta-card" id="cardSenha" hidden>
+            <h2>Trocar senha</h2>
+            <p class="conta-dica">Use pelo menos 8 caracteres. Ao trocar, as outras sessões abertas (outros navegadores) são encerradas.</p>
+            <form id="formSenha" novalidate>
+                <label for="senhaAtual">Senha atual</label>
+                <input type="password" id="senhaAtual" autocomplete="current-password" maxlength="72" required>
+
+                <label for="senhaNova">Nova senha</label>
+                <input type="password" id="senhaNova" autocomplete="new-password" minlength="8" maxlength="72" required>
+
+                <label for="senhaConfirma">Repita a nova senha</label>
+                <input type="password" id="senhaConfirma" autocomplete="new-password" minlength="8" maxlength="72" required>
+
+                <p class="conta-msg" id="msgSenha" role="alert"></p>
+                <button type="submit" class="conta-btn">Trocar senha</button>
+            </form>
+        </section>
+    </main>
+
+    <script src="../shared/navbar.js"></script>
+    <script src="conta.js"></script>
+</body>
+</html>

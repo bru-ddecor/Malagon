@@ -3,6 +3,7 @@
 import jwt from "jsonwebtoken";
 import { authConfig } from "../config/auth.js";
 import { Usuario } from "../models/index.js";
+import { tokenAindaVale } from "../services/sessao.js";
 
 // Lê o cookie da sessão. Se o token for válido, coloca o usuário em req.usuario.
 // Se não houver token (ou for inválido/expirado), segue como visitante.
@@ -15,7 +16,9 @@ export async function lerUsuario(req, res, next) {
         // verify confere a assinatura: se alguém alterar o token, ele é rejeitado.
         const dados = jwt.verify(token, authConfig.jwtSegredo, { algorithms: ["HS256"] });
         // Busca no banco para ter os dados atualizados (ex.: plano) e saber se a conta ainda existe.
-        req.usuario = await Usuario.findByPk(dados.sub);
+        const usuario = await Usuario.findByPk(dados.sub);
+        // Se a senha foi trocada depois que este token foi criado, ele não vale mais.
+        req.usuario = tokenAindaVale(dados, usuario) ? usuario : null;
     } catch {
         req.usuario = null; // token inválido ou expirado: trata como visitante
     }

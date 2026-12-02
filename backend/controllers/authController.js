@@ -1,18 +1,21 @@
-// Controller de autenticação: cadastro, login, logout e "quem sou eu".
+// Controller de autenticação: cadastro, login, logout, "quem sou eu" e troca de senha.
 //
 // Medidas de segurança usadas aqui:
 //  - senha guardada só como hash bcrypt
 //  - sessão em JWT dentro de cookie httpOnly (o JavaScript da página não lê)
 //  - validação de nome, e-mail e tamanho da senha
 //  - mensagem de erro do login igual para "e-mail não existe" e "senha errada"
+//  - senhas muito comuns são recusadas (cadastro e troca)
+//  - trocar a senha encerra as outras sessões (ver services/sessao.js)
 //  - nada de senha, hash ou token no log
 
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
 import { authConfig } from "../config/auth.js";
 import { Usuario } from "../models/index.js";
-import { registrarFalha, limparFalhas } from "../middleware/limiteLogin.js";
+import { registrarFalha, limparFalhas, contarCadastro } from "../middleware/limiteLogin.js";
 import { ehAdmin } from "../middleware/autenticacao.js";
+import { iniciarSessao } from "../services/sessao.js";
+import { problemaSenhaNova } from "../services/senhas.js";
 
 const PERFIS = ["graduacao", "pos", "idioma", "pesquisa"];
 const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -22,26 +25,10 @@ const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const HASH_FALSO = bcrypt.hashSync("senha-que-nao-existe", authConfig.custoBcrypt);
 
 const MSG_LOGIN_INVALIDO = "E-mail ou senha incorretos.";
+const MSG_SENHA_ATUAL = "Não foi possível trocar a senha. Confira a senha atual.";
 
 function normalizarEmail(valor) {
     return typeof valor === "string" ? valor.trim().toLowerCase() : "";
-}
-
-// Confere a senha: precisa ser texto, entre 8 e 72 caracteres (bytes).
-function senhaValida(senha) {
-    if (typeof senha !== "string") return false;
-    const bytes = Buffer.byteLength(senha, "utf8");
-    return senha.length >= authConfig.senhaMin && bytes <= authConfig.senhaMax;
-}
-
-// Cria o token JWT e coloca no cookie da resposta.
-function iniciarSessao(res, usuario) {
-    // No token vai só o id do usuário ("sub"). Nada de senha ou dado pessoal.
-    const token = jwt.sign({ sub: usuario.id }, authConfig.jwtSegredo, {
-        algorithm: "HS256",
-        expiresIn: authConfig.jwtValidade
-    });
-    res.cookie(authConfig.nomeCookie, token, authConfig.cookie);
 }
 
 // Só os dados que o front precisa ver.
@@ -62,9 +49,12 @@ export async function cadastrar(req, res) {
     if (!REGEX_EMAIL.test(email) || email.length > 254) {
         return res.status(400).json({ mensagem: "Informe um e-mail válido." });
     }
-    if (!senhaValida(senha)) {
-        return res.status(400).json({ mensagem: `A senha deve ter entre ${authConfig.senhaMin} e ${authConfig.senhaMax} caracteres.` });
+    const problema = problemaSenhaNova(senha, email); // tamanho, senha comum, igual ao e-mail
+    if (problema) {
+        return res.status(400).json({ mensagem: problema });
     }
+
+    contarCadastro(req); // dados válidos: esta tentativa conta no limite por rede
 
     try {
         const senhaHash = await bcrypt.hash(senha, authConfig.custoBcrypt);
@@ -128,4 +118,45 @@ export function quemSouEu(req, res) {
     if (!req.usuario) return res.json({ logado: false, usuario: null });
     // "admin" ajuda o dono a conferir se o e-mail dele está em ADMIN_EMAILS.
     res.json({ logado: true, usuario: { ...dadosPublicos(req.usuario), admin: ehAdmin(req.usuario) } });
+}
+
+// POST /api/auth/senha  { senhaAtual, senhaNova }   (exige login)
+// Troca a senha de quem está logado.
+//  - confere a senha atual com bcrypt (erros contam no limite de tentativas, como no login);
+//  - valida a nova (tamanho, senha comum, igual ao e-mail, igual à atual);
+//  - grava o novo hash e cria um token novo: ESTA sessão continua logada,
+//    e as sessões antigas (outros navegadores) deixam de valer.
+export async function trocarSenha(req, res) {
+    const { senhaAtual, senhaNova } = req.body || {};
+    const usuario = req.usuario;
+
+    // 1) Confere a senha nova primeiro (não gasta tentativa se só a nova estiver ruim).
+    const problema = problemaSenhaNova(senhaNova, usuario.email);
+    if (problema) {
+        return res.status(400).json({ mensagem: problema });
+    }
+    if (typeof senhaAtual !== "string" || senhaAtual.length === 0 || Buffer.byteLength(senhaAtual) > authConfig.senhaMax) {
+        registrarFalha(req);
+        return res.status(400).json({ mensagem: MSG_SENHA_ATUAL });
+    }
+    if (senhaNova === senhaAtual) {
+        return res.status(400).json({ mensagem: "A nova senha deve ser diferente da atual." });
+    }
+
+    try {
+        // 2) Confere a senha atual.
+        if (!(await bcrypt.compare(senhaAtual, usuario.senhaHash))) {
+            registrarFalha(req);
+            return res.status(400).json({ mensagem: MSG_SENHA_ATUAL });
+        }
+
+        // 3) Grava o novo hash e renova a sessão.
+        await usuario.update({ senhaHash: await bcrypt.hash(senhaNova, authConfig.custoBcrypt) });
+        limparFalhas(req);
+        iniciarSessao(res, usuario); // token novo, com a marca da senha nova
+        res.json({ mensagem: "Senha alterada! Por segurança, as outras sessões abertas foram encerradas." });
+    } catch (erro) {
+        console.error("Erro ao trocar senha:", erro?.name); // só o tipo do erro, nada de senha
+        res.status(500).json({ mensagem: "Erro inesperado no servidor." });
+    }
 }
