@@ -31,9 +31,9 @@ function limiteDoPlano(req) {
 
 function mensagemLimite(req, limite) {
     if (!req.usuario) {
-        return `Você usou suas ${limite} perguntas de visitante hoje. Crie uma conta grátis para ter ${iaConfig.limiteGratisPorDia} perguntas por dia, ou volte amanhã.`;
+        return `Você usou suas ${limite} perguntas de visitante hoje. Crie uma conta grátis para ter ${iaConfig.limiteGratisPorDia} perguntas por dia, veja os planos ou volte amanhã.`;
     }
-    return `Você usou suas ${limite} perguntas grátis de hoje. Volte amanhã.`;
+    return `Você usou suas ${limite} perguntas grátis de hoje. Volte amanhã ou conheça o Premium, com IA sem limite diário.`;
 }
 
 export function limiteDiario(req, res, next) {
@@ -47,7 +47,8 @@ export function limiteDiario(req, res, next) {
     }
 
     if (uso.total >= limite) {
-        return res.status(429).json({ mensagem: mensagemLimite(req, limite), restantes: 0 });
+        // "planos" = link que o chat mostra junto da mensagem (Etapa 6).
+        return res.status(429).json({ mensagem: mensagemLimite(req, limite), restantes: 0, planos: "/planos/planos.html" });
     }
 
     // Limite global do site (admin não conta, para poder demonstrar sempre).

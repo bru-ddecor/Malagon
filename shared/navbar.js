@@ -6,6 +6,7 @@
     { href: '../academico/academico.html',   label: 'Acadêmico' },
     { href: '../visto/visto.html',           label: 'Visto' },
     { href: '../local/local.html',           label: 'Localização' },
+    { href: '../planos/planos.html',         label: 'Planos' },
     { href: '../login/login.html',           label: 'Login', classe: 'login' }
   ];
 

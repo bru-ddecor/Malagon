@@ -1,0 +1,17 @@
+/* Páginas legais (rascunho) — usam as variáveis de tema da navbar (claro/escuro). */
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+body { min-height: 100vh; }
+.legal { max-width: 780px; margin: 0 auto; padding: 110px 24px 60px; color: var(--color-text); line-height: 1.65; font-size: 15px; }
+.legal h1 { font-size: 30px; margin-bottom: 4px; }
+.legal h2 { font-size: 19px; margin: 28px 0 8px; }
+.legal p, .legal li { color: var(--color-text); margin-bottom: 8px; }
+.legal ul { padding-left: 22px; }
+.legal .data { color: var(--color-muted); font-size: 13px; margin-bottom: 18px; }
+.legal a { color: var(--color-logo); }
+.legal code { font-size: 13px; background: var(--bg-card-alt); padding: 1px 5px; border-radius: 4px; }
+.rascunho {
+    border: 2px dashed #ff7a00; background: rgba(255,122,0,0.10);
+    border-radius: 12px; padding: 14px 16px; margin: 14px 0 22px; font-size: 14px;
+}
+.rascunho strong { color: #ff7a00; }
+.preencher { background: rgba(255,200,0,0.25); padding: 0 4px; border-radius: 4px; font-weight: 600; }

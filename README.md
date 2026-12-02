@@ -44,6 +44,11 @@ Tabelas (modelos em `backend/models`): `usuarios`, `universidades`, `progresso_v
 | POST | `/api/chat` | não | IA (visitante 3/dia, grátis 10/dia, premium/admin ilimitado, teto global/dia) |
 | POST | `/api/feedback` | não | `{ pergunta, resposta, util, token }` avalia uma resposta da IA |
 | PATCH | `/api/admin/usuarios/plano` | admin | `{ email, plano }` muda o plano (`gratis` ou `premium`) |
+| GET | `/api/admin/interesse` | admin | `{ total, interessados }` lista quem clicou em "Quero ser Premium" |
+| GET | `/api/progresso-visto?pais=XX` | sim | `{ pais, concluidos: [ids] }` itens marcados no checklist do país |
+| PUT | `/api/progresso-visto` | sim | `{ pais, item, concluido }` marca/desmarca um item (país e item validados com `backend/dados/vistoDados.js`) |
+| GET | `/api/planos/limites` | não | `{ iaVisitantePorDia, iaGratisPorDia }` (números mostrados na página Planos) |
+| POST | `/api/planos/interesse` | não | `{ email }` registra interesse no Premium (logado usa o e-mail da conta); 20 registros/hora por rede; e-mail repetido não duplica |
 | GET | `/saude` | não | health-check: `{ status, banco, ia, horario }` (sem dados sensíveis) |
 
 ## Segurança do login
@@ -58,6 +63,9 @@ Tabelas (modelos em `backend/models`): `usuarios`, `universidades`, `progresso_v
   - a senha atual errada conta no mesmo limite do login (5 erros → 15 minutos de bloqueio), com mensagem genérica;
   - **encerra as outras sessões**: o token leva uma "marca" calculada a partir do hash da senha (HMAC); quando a senha muda, todos os tokens antigos deixam de valer (útil se a senha vazou e alguém já tinha entrado). A sessão de quem trocou recebe um token novo e continua logada.
 - Logs sem senha, hash, token ou e-mail.
+- Progresso do visto: só a própria conta lê e grava o seu progresso (o id vem do cookie, nunca do corpo do pedido); país e item são conferidos com a lista oficial do site.
+- Interesse no Premium: e-mail validado, limite por rede (só pedidos válidos contam), mesma resposta para e-mail novo ou repetido (não revela quem já se registrou).
+- Páginas `legal/` (Privacidade e Termos) são **rascunhos**: revisar e preencher o contato antes de cobrar.
 - ℹ️ Ao publicar a versão com troca de senha, quem já estava logado precisa **entrar de novo uma vez** (os tokens antigos não têm a "marca da senha"). É esperado.
 
 ---
@@ -145,6 +153,13 @@ fetch("/api/admin/usuarios/plano", {
 - Para voltar ao grátis, use `plano: "gratis"`.
 - `Você precisa entrar na sua conta.` = você não está logado. `Apenas administradores podem fazer isso.` = seu e-mail não está em `ADMIN_EMAILS`. `Nenhum usuário com esse e-mail.` = a pessoa ainda não se cadastrou.
 
+## Ver quem tem interesse no Premium
+Logado como admin, no console:
+```js
+fetch("/api/admin/interesse").then(r => r.json()).then(console.log);
+```
+Resposta: `{ total: 3, interessados: [ { email, usuarioId, criadoEm }, ... ] }` (`usuarioId` é `null` para visitantes).
+
 ## Checklist de testes depois do deploy
 Faça na ordem, de preferência numa janela anônima. Marque cada item:
 
@@ -163,8 +178,15 @@ Faça na ordem, de preferência numa janela anônima. Marque cada item:
 - [ ] **Banco guarda os dados (Postgres):** crie uma conta de teste e anote o e-mail. Depois **force um reinício**: na página do serviço **malagon**, use a opção *Restart service* (se não achar, *Manual Deploy* → *Deploy latest commit* também reinicia) (ou espere uns 20 minutos sem acessar para o site dormir). Quando voltar, entre com a mesma conta: **ela tem que continuar existindo**. Se a conta sumiu, o site está usando SQLite: confira nos *Logs* se aparece `Banco conectado: PostgreSQL` e se a variável `DATABASE_URL` existe.
 - [ ] **Feedback (rota no ar):** no console, rode `fetch("/api/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(r=>r.json()).then(console.log)`. Deve responder *"Envie pergunta, resposta e util (true ou false)."* (a rota está viva e validando).
 
+- [ ] **Progresso do visto na conta:** logado, abra **Visto**, marque 3 itens de um país. Saia, abra outro navegador (ou janela anônima), entre com a mesma conta: os 3 itens aparecem marcados.
+- [ ] **Visitante no visto:** sem login, aparece o aviso *"Entre na sua conta para salvar seu progresso..."* e as marcações continuam funcionando (ficam no navegador).
+- [ ] **Juntar ao entrar:** sem login, marque 2 itens de um país; depois entre na conta: os 2 itens passam a aparecer também na conta.
+- [ ] **Planos:** abra **Planos** no menu, nos temas claro e escuro. Mostra 3 e 10 perguntas por dia e o aviso *"Ainda não estamos cobrando..."*.
+- [ ] **Interesse:** clique em *Quero ser Premium* (visitante: digite um e-mail). Aparece *"Obrigado!..."*. Com a conta admin, veja a lista (trecho acima).
+- [ ] **Termos e Privacidade:** os links no cadastro e na página Planos abrem as páginas com o aviso *Rascunho*.
+
 **Só quando houver chave da IA** (sem chave o chat não responde, então não dá para testar):
 - [ ] **Chat:** a IA responde e cita o órgão oficial nas perguntas de visto.
 - [ ] **Feedback:** clique em 👍 ou 👎 numa resposta; aparece *"Obrigado pela avaliação!"*.
-- [ ] **Limite de visitante:** sem login, faça 4 perguntas; a 4ª deve ser bloqueada. Depois teste de **outra rede** (ex.: 4G do celular): ela deve ter as próprias 3 perguntas. Se a outra rede já vier bloqueada, avise o desenvolvedor (seria o `TRUST_PROXY`).
+- [ ] **Limite de visitante:** sem login, faça 4 perguntas; a 4ª deve ser bloqueada, com o link *Ver planos →*. Depois teste de **outra rede** (ex.: 4G do celular): ela deve ter as próprias 3 perguntas. Se a outra rede já vier bloqueada, avise o desenvolvedor (seria o `TRUST_PROXY`).
 - [ ] **Limite logado:** com a conta grátis, o rodapé do chat mostra quantas perguntas restam (10 por dia).

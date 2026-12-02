@@ -6,6 +6,7 @@ import Universidade from "./universidadeModel.js";
 import Usuario from "./usuarioModel.js";
 import ProgressoVisto from "./progressoVistoModel.js";
 import FeedbackIA from "./feedbackIAModel.js";
+import InteressePremium from "./interessePremiumModel.js";
 
 // Um usuário tem vários itens de progresso de visto.
 // Se o usuário for apagado, o progresso dele também é (CASCADE).
@@ -15,6 +16,10 @@ ProgressoVisto.belongsTo(Usuario, { foreignKey: { name: "usuarioId", allowNull: 
 // Um feedback PODE ter usuário (visitante não tem).
 Usuario.hasMany(FeedbackIA, { foreignKey: { name: "usuarioId", allowNull: true }, onDelete: "SET NULL" });
 FeedbackIA.belongsTo(Usuario, { foreignKey: { name: "usuarioId", allowNull: true } });
+
+// Interesse no Premium PODE ter usuário (visitante informa só o e-mail).
+Usuario.hasMany(InteressePremium, { foreignKey: { name: "usuarioId", allowNull: true }, onDelete: "SET NULL" });
+InteressePremium.belongsTo(Usuario, { foreignKey: { name: "usuarioId", allowNull: true } });
 
 // Conecta no banco e cria as tabelas que ainda não existem.
 // É seguro rodar toda vez que o servidor liga ("idempotente"):
@@ -38,4 +43,4 @@ export async function iniciarBanco() {
     }
 }
 
-export { sequelize, Universidade, Usuario, ProgressoVisto, FeedbackIA };
+export { sequelize, Universidade, Usuario, ProgressoVisto, FeedbackIA, InteressePremium };
