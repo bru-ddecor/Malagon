@@ -14,6 +14,7 @@ import adminRoutes from "./backend/routes/adminRoutes.js"; //Ações de administ
 import saudeRoutes from "./backend/routes/saudeRoutes.js"; //Health-check para a hospedagem
 import progressoVistoRoutes from "./backend/routes/progressoVistoRoutes.js"; //Checklist de visto salvo na conta
 import planosRoutes from "./backend/routes/planosRoutes.js"; //Planos e "Quero ser Premium"
+import resumoRoutes from "./backend/routes/resumoRoutes.js"; //Números reais para os cartões da tela Início
 import { iniciarBanco } from "./backend/models/index.js"; //Conexão com o banco (Sequelize)
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -35,6 +36,7 @@ app.use("/api/admin", adminRoutes); //Só administradores (ADMIN_EMAILS)
 app.use("/saude", saudeRoutes); //GET /saude -> o site está no ar?
 app.use("/api/progresso-visto", progressoVistoRoutes); //Progresso do visto (exige login)
 app.use("/api/planos", planosRoutes); //Limites dos planos e registro de interesse
+app.use("/api/resumo", resumoRoutes); //Resumo público do site (tela Início)
 
 // Entrega o site (HTML/CSS/JS/imagens) pelo próprio servidor.
 // Só as pastas públicas: backend, .env e package.json NÃO ficam acessíveis.

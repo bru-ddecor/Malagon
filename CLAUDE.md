@@ -20,18 +20,19 @@
 8. Ser honesto sobre limites (prazo, custo, risco). Não prometer lucro; não dizer que algo foi testado se não foi.
 9. Não apagar nem sobrescrever o trabalho do grupo; alterações grandes em arquivos existentes são explicadas antes.
 
-## 3. Estado atual do repositório (o que existe) — atualizado em 02/12/2026
-- **Front:** as 6 telas (`home`, `login`, `financeiro`, `academico`, `visto`, `local`) + `shared/navbar.*` (tema claro/escuro, mostra "Minha conta" e "Sair" quando logado) + `conta/` (Minha conta) + `planos/` (Grátis x Premium) + `legal/` (Privacidade e Termos, **rascunhos**).
-- `financeiro`: simulador de custo de vida, câmbio (Frankfurter), comparação de países, PDF. `academico`: lista Hipo (CDN) + Wikipedia. `local`: mapa (Leaflet/CARTO) + Nominatim.
+## 3. Estado atual do repositório (o que existe) — atualizado em 02/12/2026 (ajustes de front + Supabase)
+- **Front:** as 6 telas (`home` — no menu aparece como **"Início"**, `login`, `financeiro`, `academico`, `visto`, `local`) + `shared/navbar.*` (tema claro/escuro, mostra "Minha conta" e "Sair" quando logado) + `conta/` (Minha conta) + `planos/` (Grátis x Premium) + `legal/` (Privacidade e Termos, **rascunhos**).
+- `home`: cartões do topo só com dados reais (Euro hoje pela Frankfurter; países e itens do visto contados por `GET /api/resumo`), "Indisponível agora" se a fonte falhar.
+- `financeiro`: simulador de custo de vida, câmbio (Frankfurter), comparação de países, PDF; cartões de resultado com verde/laranja/vermelho fortes nos dois temas e ícone ✓/!/✕ que combina com a cor. `academico`: lista Hipo (CDN) + Wikipedia. `local`: mapa (Leaflet/CARTO) + Nominatim.
 - `visto`: checklist por país; **logado salva na conta** (`/api/progresso-visto`, arquivo `visto/vistoConta.js`), visitante continua no `localStorage`; no primeiro login o progresso do aparelho é juntado à conta.
 - **Servidor** (`server.js`, Express 5 ESM): entrega só as pastas públicas, `PORT`, `TRUST_PROXY`, `GET /saude`.
-- **Banco (Sequelize):** `DATABASE_URL` → PostgreSQL (produção no Render, grátis, expira em 30 dias); sem ela, SQLite local (`DB_STORAGE`); MySQL possível via `DB_DIALECT`. Tabelas criadas no início (`sync` sem apagar). Modelos: `Universidade`, `Usuario`, `ProgressoVisto`, `FeedbackIA`, `InteressePremium`.
+- **Banco (Sequelize):** `DATABASE_URL` → PostgreSQL; **produção: Postgres do Supabase** (só como banco, Session pooler porta 5432, SSL automático com certificado em `DB_SSL_CA`, pool máx. 5; projeto grátis pausa após 7 dias sem uso). O Postgres do Render (`malagon-db`, expira) ficou comentado no `render.yaml` como plano B. Sem `DATABASE_URL`, SQLite local (`DB_STORAGE`); MySQL possível via `DB_DIALECT`. Tabelas criadas no início (`sync` sem apagar). Modelos: `Universidade`, `Usuario`, `ProgressoVisto`, `FeedbackIA`, `InteressePremium`.
 - **Login real:** cadastro/login/logout/eu, bcrypt (custo 12), JWT em cookie `httpOnly`, bloqueio após 5 erros, senhas comuns recusadas, **troca de senha** que encerra as outras sessões.
 - **Admin** por `ADMIN_EMAILS`: CRUD de universidades, `PATCH /api/admin/usuarios/plano` (liberar Premium à mão), `GET /api/admin/interesse` (lista de interessados no Premium).
 - **IA** (`POST /api/chat`, Claude via `ANTHROPIC_MODEL`): limites visitante 3/dia por IP, grátis 10/dia, premium/admin sem limite por pessoa, teto global diário; ancorada nos dados do site (`backend/dados/`); feedback útil/não útil (`/api/feedback`); ao bater o limite, link para `/planos`. **A IA real ainda não foi testada (sem chave/crédito).**
 - **Planos:** página com preço de lançamento (R$ 24,90/mês), sem cobrança; botão "Quero ser Premium" só registra interesse.
-- **Deploy:** `render.yaml` + passo a passo no `README.md`; site no ar no Render com Postgres.
-- **Ainda falta:** cobrança real (gateway, termos revisados, LGPD, MEI), revisão jurídica das páginas `legal/` e e-mail de contato, recuperar senha ("Esqueceu a senha?" está como "em breve"), excluir conta pelo site, recursos "em breve" do Premium (análise de documentos, relatórios), limites guardados só na memória (zeram ao reiniciar), Etapa 8 de negócio (proposta B2B, documentação de API/segurança, roteiro da apresentação).
+- **Deploy:** `render.yaml` + passo a passo no `README.md` (inclui "Banco no Supabase"); site no ar no Render. **A conexão com o Supabase real ainda não foi testada** (só simulada localmente).
+- **Ainda falta:** trocar a `DATABASE_URL` do Render para o Supabase e recriar as contas (as do banco do Render não são migradas), cobrança real (gateway, termos revisados, LGPD, MEI), revisão jurídica das páginas `legal/` e e-mail de contato, recuperar senha ("Esqueceu a senha?" está como "em breve"), excluir conta pelo site, recursos "em breve" do Premium (análise de documentos, relatórios), limites guardados só na memória (zeram ao reiniciar), Etapa 8 de negócio (proposta B2B, documentação de API/segurança, roteiro da apresentação).
 
 ## 4. Decisões em aberto (perguntar ao dono, não assumir)
 - Provedor e modelo da IA do site (hoje Claude via `ANTHROPIC_MODEL`; Haiku barato, Sonnet mais preciso). Trocar provedor exige reescrever só `iaService.js`.

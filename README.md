@@ -21,14 +21,16 @@ npm start                # http://localhost:3000
 ## Banco de dados (Sequelize)
 Configuração: `backend/config/database.js`. O mesmo código funciona em 3 bancos; ele escolhe assim:
 
-1. **PostgreSQL** — se a variável `DATABASE_URL` existir (é o que usamos no Render).
-   - `DB_SSL=true` liga a criptografia e confere o certificado. A URL **interna** do Render não precisa; a URL **externa** (acessar o banco de fora do Render) exige.
+1. **PostgreSQL** — se a variável `DATABASE_URL` existir. Em produção usamos o **Postgres do Supabase** (só como banco; o login continua sendo o nosso, com bcrypt + JWT). Passo a passo: seção **"Banco no Supabase"**, mais abaixo.
+   - **SSL automático:** liga quando o banco é remoto (endereço com ponto, como `...pooler.supabase.com`) e desliga em `localhost` e na URL interna do Render. `DB_SSL=true`/`false` força.
+   - O certificado do servidor é **conferido** por padrão. Para o Supabase, coloque o certificado dele em `DB_SSL_CA`; plano B menos seguro: `DB_SSL_VERIFICAR=false`.
+   - Pool de no máximo **5 conexões** (`DB_POOL_MAX`), porque o plano grátis do Supabase limita conexões.
    - Os dados ficam no servidor de banco, **não** no site: as contas sobrevivem quando o site dorme, reinicia ou recebe deploy novo.
 2. **SQLite** — padrão quando não há `DATABASE_URL` (desenvolvimento e testes). Um arquivo só, em `DB_STORAGE` (padrão `malagon.sqlite`, fora do Git).
    - ⚠️ Só para quem **não** usar Postgres: numa hospedagem sem disco persistente (como o Render grátis), o arquivo é **apagado** a cada reinício, deploy ou sono do site, e as contas somem.
 3. **MySQL** — opcional: `DB_DIALECT=mysql` + `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` (e `DB_SSL=true` se o provedor exigir). *Ainda não testado neste projeto.*
 
-Tabelas (modelos em `backend/models`): `usuarios`, `universidades`, `progresso_visto`, `feedback_ia`. Elas são criadas sozinhas quando o servidor liga. Isso é **idempotente**: ligar o servidor de novo só cria o que falta; nunca apaga tabela nem dados. (Se a tabela de universidades estiver vazia, ele coloca a Universidade de Málaga como exemplo.)
+Tabelas (modelos em `backend/models`): `usuarios`, `universidades`, `progresso_visto`, `feedback_ia`, `interesse_premium`. Elas são criadas sozinhas quando o servidor liga. Isso é **idempotente**: ligar o servidor de novo só cria o que falta; nunca apaga tabela nem dados. (Se a tabela de universidades estiver vazia, ele coloca a Universidade de Málaga como exemplo.)
 
 ## API
 | Método | Rota | Login? | O que faz |
@@ -49,6 +51,7 @@ Tabelas (modelos em `backend/models`): `usuarios`, `universidades`, `progresso_v
 | PUT | `/api/progresso-visto` | sim | `{ pais, item, concluido }` marca/desmarca um item (país e item validados com `backend/dados/vistoDados.js`) |
 | GET | `/api/planos/limites` | não | `{ iaVisitantePorDia, iaGratisPorDia }` (números mostrados na página Planos) |
 | POST | `/api/planos/interesse` | não | `{ email }` registra interesse no Premium (logado usa o e-mail da conta); 20 registros/hora por rede; e-mail repetido não duplica |
+| GET | `/api/resumo` | não | `{ paisesNoSimulador, itensVistoComuns, itensVistoExtrasMax }` números reais para os cartões da tela Início (contados de `backend/dados/`) |
 | GET | `/saude` | não | health-check: `{ status, banco, ia, horario }` (sem dados sensíveis) |
 
 ## Segurança do login
@@ -77,7 +80,8 @@ Tabelas (modelos em `backend/models`): `usuarios`, `universidades`, `progresso_v
 
 ## Antes de começar: entenda o plano grátis
 - **Ele "dorme":** depois de uns 15 minutos sem ninguém acessar, o site desliga. O próximo acesso demora perto de 1 minuto para acordar. **No dia da banca, abra o site uns minutos antes.**
-- **O banco é um PostgreSQL grátis do Render (1 GB):** as contas ficam guardadas nele e **sobrevivem** quando o site dorme, reinicia ou recebe deploy novo.
+- **O banco agora é o Postgres do Supabase** (seção **"Banco no Supabase"**, abaixo): as contas ficam guardadas nele e **sobrevivem** quando o site dorme, reinicia ou recebe deploy novo.
+- ℹ️ Os trechos abaixo sobre o banco **malagon-db** do Render valem só como **plano B** (o bloco dele está comentado no `render.yaml`).
 - ⚠️ **O Postgres grátis EXPIRA 30 dias depois de criado.** Depois disso há 14 dias de carência; se nada for feito, o banco (com todas as contas) é perdido. **Anote a data de criação e a de expiração** (aparecem na página do banco no Render):
   - Criado em: ____/____/______ · Expira em: ____/____/______ · Fim da carência: ____/____/______
   - Exemplo: criado em 03/12/2026 → expira por volta de 02/01/2027 → carência até por volta de 16/01/2027. **Dá folga para a banca de 08/12.** Confira as datas reais no painel.
@@ -94,11 +98,12 @@ O Render vai usar a branch `main` do repositório `lucasfreirecardozo-ops/malago
 1. Entre em **render.com** e crie uma conta usando **"GitHub"** (é o mais fácil).
 2. Quando o Render pedir, autorize o acesso ao repositório **`malagon-app`**.
 3. No painel, clique em **New +** → **Blueprint**.
-4. Escolha o repositório **`lucasfreirecardozo-ops/malagon-app`**. O Render vai ler o arquivo `render.yaml` e mostrar **dois itens**: o banco **malagon-db** (PostgreSQL, Free) e o site **malagon** (Web Service, Free). A `DATABASE_URL` do site é ligada ao banco sozinha.
+4. Escolha o repositório **`lucasfreirecardozo-ops/malagon-app`**. O Render vai ler o arquivo `render.yaml` e mostrar o site **malagon** (Web Service, Free). O banco fica no Supabase (seção **"Banco no Supabase"**).
 5. Ele vai pedir as variáveis marcadas para preencher:
    - **`ADMIN_EMAILS`**: o seu e-mail (e de quem mais for admin), separados por vírgula. Ex.: `voce@gmail.com,colega@gmail.com`
+   - **`DATABASE_URL`** e **`DB_SSL_CA`**: a string e o certificado do Supabase (seção **"Banco no Supabase"**).
    - **`ANTHROPIC_API_KEY`**: **deixe em branco** enquanto não tiver chave. Se o Render não deixar em branco, coloque qualquer coisa e depois **apague essa variável** em *Environment* (com valor falso, a IA mostra "indisponível" em vez de "ainda não configurada").
-6. Clique em **Apply** (ou *Create*). O primeiro deploy leva alguns minutos. Acompanhe em **Logs**; devem aparecer `Banco conectado: PostgreSQL (DATABASE_URL)` e depois `Servidor rodando`.
+6. Clique em **Apply** (ou *Create*). O primeiro deploy leva alguns minutos. Acompanhe em **Logs**; devem aparecer `Banco conectado: PostgreSQL (Supabase) com SSL ...` e depois `Servidor rodando`.
 7. **Anote as datas do banco** (página do **malagon-db**) no espaço da seção "Antes de começar", lá em cima.
 
 As outras variáveis já vêm prontas do `render.yaml`:
@@ -109,12 +114,14 @@ As outras variáveis já vêm prontas do `render.yaml`:
 | `JWT_SECRET` | gerado pelo Render | segredo do login; ninguém precisa digitar |
 | `IA_LIMITE_VISITANTE` | `3` | perguntas/dia de quem não tem conta |
 | `IA_LIMITE_GLOBAL_DIA` | `300` | teto de perguntas/dia no site todo (custo) |
-| `DATABASE_URL` | ligada ao banco **malagon-db** | endereço interno do Postgres (tem senha: nunca compartilhe) |
+| `DATABASE_URL` | colada à mão (Supabase) | endereço do Postgres (tem senha: nunca compartilhe) |
+| `DB_SSL_CA` | colado à mão (Supabase) | certificado para conferir que o banco é mesmo o Supabase (não é segredo, mas não precisa divulgar) |
 
 Para mudar qualquer uma depois: serviço **malagon** → **Environment** → editar → **Save** (o site reinicia sozinho).
 
 ### Plano B (sem Blueprint, tudo à mão)
 Use se o Blueprint der erro (o `render.yaml` foi escrito seguindo o formato do Render, mas não pôde ser testado no Render de verdade).
+> Com o banco no Supabase, **pule os itens 1 e 2** e, no item 4, cole em `DATABASE_URL` a string do Supabase (e `DB_SSL_CA`), em vez da *Internal Database URL*.
 1. **Criar o banco:** *New +* → **Postgres** → Name `malagon-db`, Database `malagon`, User `malagon`, Region **Oregon** (anote: o site precisa ficar na mesma região), Plan **Free** → *Create Database*.
 2. Espere ficar *Available*. Na página do banco, em *Connections*, copie a **Internal Database URL** (começa com `postgresql://`). ⚠️ Ela contém a senha do banco: não mande para ninguém nem coloque no GitHub.
 3. **Criar o site:** *New +* → **Web Service** → escolha o repositório → Branch `main`, Region **Oregon** (a mesma do banco), Runtime `Node`, Build Command `npm ci`, Start Command `npm start`, Instance Type `Free`.
@@ -135,6 +142,109 @@ O site ainda não confirma e-mail. Se um e-mail da lista `ADMIN_EMAILS` ainda n�
 2. Confira: abra `https://SEU-SITE.onrender.com/api/auth/eu` e veja `"admin":true`.
    - Use uma senha forte e só sua. **Se desconfiar que a senha de admin vazou**, troque na hora em **Minha conta** (menu do site): isso também desconecta quem tiver entrado com a senha antiga.
 3. Com o Postgres, a conta de admin **continua existindo** quando o site dorme ou reinicia. Só refaça se trocar de banco (por exemplo, quando o Postgres grátis expirar e você criar outro).
+
+## Banco no Supabase (substitui o Postgres do Render)
+O Postgres grátis do Render **expira** (por volta de 01/01/2027). Por isso o banco passa a ser o **Postgres do Supabase**. Usamos o Supabase **só como banco**: nada de "Supabase Auth" nem biblioteca do Supabase. O login continua o nosso (bcrypt + JWT) e o código continua com Sequelize.
+
+> ⚠️ Não consegui abrir o site do Supabase deste ambiente de desenvolvimento para conferir os nomes exatos dos botões. Os passos abaixo seguem o painel como ele costuma ser; se algum nome estiver diferente, procure o mais parecido.
+
+> ⚠️ **As contas e o progresso atuais NÃO são levados junto.** O banco novo começa **vazio**. Depois da troca, todo mundo precisa se cadastrar de novo, **inclusive os admins** (refaça o **Passo 3**: cadastre o e-mail que está em `ADMIN_EMAILS` antes de divulgar o link).
+
+### 1. Criar o projeto
+1. Entre em **supabase.com** → **Start your project** → entre com o **GitHub**.
+2. **New project**:
+   - **Name:** `malagon`.
+   - **Database Password:** use o botão de gerar senha e **anote-a** num lugar seguro (gerenciador de senhas). Dica: uma senha só com **letras e números** evita o problema de codificação do item 3.
+   - **Region:** **South America (São Paulo)** (`sa-east-1`).
+   - **Plano:** Free.
+3. Clique em **Create new project** e espere alguns minutos até o projeto ficar pronto.
+
+### 2. Copiar a string de conexão (Session pooler)
+1. No topo do projeto, clique em **Connect**.
+2. Em *Connection string*, escolha o método **Session pooler** (pode aparecer como "Session mode" / "Supavisor session").
+3. Copie a string. Ela tem este formato (exemplo falso):
+   ```
+   postgresql://postgres.abcdefghijklmnop:[YOUR-PASSWORD]@aws-0-sa-east-1.pooler.supabase.com:5432/postgres
+   ```
+   - O **usuário** é `postgres.` + o código do projeto (não é só `postgres`).
+   - A **porta tem que ser 5432**. ❌ Não use a do *Transaction pooler* (**6543**): ela troca de conexão a cada operação e não combina com o Sequelize.
+   - ❌ Não use a *Direct connection* (`db.<código>.supabase.co`): ela usa **IPv6**, e o Render grátis não alcança (erro `ENETUNREACH`).
+   - O começo do endereço pode ser `aws-0-` ou `aws-1-`: use exatamente o que o painel mostrar.
+   - Não acrescente `?sslmode=...` no fim: o SSL é ligado pelo nosso código.
+
+### 3. Colocar a senha na string
+Troque `[YOUR-PASSWORD]` pela senha do item 1, **sem os colchetes**.
+Se a senha tiver caracteres especiais, eles precisam ser **codificados**, senão o endereço quebra:
+
+| Caractere | Escreva |
+|---|---|
+| `@` | `%40` |
+| `#` | `%23` |
+| `/` | `%2F` |
+| `:` | `%3A` |
+| `?` | `%3F` |
+| `%` | `%25` |
+| espaço | `%20` |
+
+Exemplo: a senha `Ab@12#cd` vira `Ab%4012%23cd`.
+
+### 4. Baixar o certificado (recomendado)
+Com o certificado, o site confere que está falando com o Supabase de verdade, e não com alguém no meio do caminho.
+1. No Supabase, vá em **Project Settings** → **Database** → **SSL Configuration** → **Download certificate**.
+2. Abra o arquivo baixado no **Bloco de Notas**. Copie **tudo**, de `-----BEGIN CERTIFICATE-----` até `-----END CERTIFICATE-----`.
+- Se não achar o certificado: use o plano B `DB_SSL_VERIFICAR=false` (passo 5). A conexão continua criptografada, mas sem conferir a identidade do servidor. É menos seguro; troque pelo certificado quando puder.
+
+### 5. Colar no Render
+1. No Render: serviço **malagon** → **Environment**.
+2. Em **`DATABASE_URL`**, apague o valor antigo e cole a string do item 3.
+3. Adicione **`DB_SSL_CA`** com o texto do certificado (item 4). Ou, no plano B, adicione `DB_SSL_VERIFICAR` = `false`.
+4. Clique em **Save** (se aparecer, *Save, rebuild and deploy*).
+
+### 6. O que acontece ao reiniciar
+- O site reinicia sozinho e conecta no Supabase.
+- As tabelas são **criadas sozinhas** no banco vazio. Não é preciso rodar SQL nem mexer em permissões: o usuário `postgres.<código>` pode criar tabelas.
+- Nos **Logs** do Render deve aparecer:
+  ```
+  Banco conectado: PostgreSQL (Supabase) com SSL (certificado conferido com DB_SSL_CA)
+  Servidor rodando em ...
+  ```
+
+### 7. Conferir
+1. Abra `https://SEU-SITE.onrender.com/saude`. Deve mostrar `"banco":"ok"`.
+2. Crie uma conta pelo site.
+3. No Supabase, abra **Table Editor** → tabela **`usuarios`**: a conta aparece. A senha aparece só como hash (`$2b$12$...`), nunca a senha de verdade.
+4. Refaça as contas de admin (**Passo 3**) e confira `"admin":true` em `/api/auth/eu`.
+
+### ⚠️ O projeto grátis PAUSA sem uso
+No plano grátis, o Supabase **pausa** o projeto depois de **7 dias sem atividade** (confira a regra atual no painel/site do Supabase).
+- Com o projeto pausado, o site não conecta: o log mostra `ENOTFOUND`, `ETIMEDOUT` ou `ECONNREFUSED`, e `/saude` dá `"banco":"erro"`.
+- **Como evitar:** pelo menos a cada **5 dias**, abra o site e **entre numa conta**; isso faz consultas ao banco. Faça isso também na véspera da banca (08/12).
+  - Só abrir o site às vezes não basta, porque o Render grátis dorme e não fica "acessando" o banco sozinho.
+- **Se pausou:** no painel do Supabase, abra o projeto e clique em **Restore**/**Resume**. Pode levar alguns minutos. Os dados não se perdem com a pausa.
+
+### Se der erro: o que procurar nos Logs do Render
+O servidor escreve uma dica em português, **sem mostrar a senha**:
+
+| Aparece no log | O que é | O que fazer |
+|---|---|---|
+| `DATABASE_URL inválida` | caractere especial da senha sem codificar | refaça o item 3 (`@` → `%40` etc.) |
+| `28P01: senha ou usuário errados` | senha errada, ou usuário sem o `.código` | confira a senha (codificada) e o usuário `postgres.<código>` |
+| `SELF_SIGNED_CERT_IN_CHAIN` / `UNABLE_TO_VERIFY...` / "certificado do banco não pôde ser conferido" | falta o certificado | cole o certificado em `DB_SSL_CA` (item 4), ou o plano B `DB_SSL_VERIFICAR=false` |
+| "problema de SSL" | SSL desligado | apague `DB_SSL=false`, se existir (o Supabase exige SSL) |
+| `ENETUNREACH` / `EAFNOSUPPORT` | usou a conexão direta (IPv6) | use a string do **Session pooler** |
+| `ENOTFOUND` | endereço errado, ou projeto pausado | confira o host e se o projeto está ativo |
+| `ECONNREFUSED` / `ETIMEDOUT` | porta errada (6543?) ou projeto pausado | use a porta **5432**; restaure o projeto |
+| "conexões demais" / `too many connections` / `53300` | conexões esgotadas no pooler | diminua `DB_POOL_MAX` (ex.: 3) e confira se outro serviço usa o mesmo banco |
+| "não conseguiu criar/conferir as tabelas (42501)" | usuário sem permissão de criar tabela | use o usuário `postgres.<código>` da string do painel |
+
+### E o banco antigo do Render (malagon-db)?
+- No `render.yaml`, o bloco do `malagon-db` foi **comentado, não apagado** (plano B), e a `DATABASE_URL` passou a ser `sync: false` (colada à mão).
+- Até onde sei, um *Blueprint sync* **não apaga** um recurso só porque ele saiu do `render.yaml`: o `malagon-db` continua existindo e deixa de ser gerenciado pelo Blueprint. Ele **continua com a data de expiração dele**, e o Render o apaga sozinho no fim da carência. Não consegui conferir isso na documentação do Render deste ambiente, então siga a ordem segura abaixo.
+- **Ordem segura:**
+  1. **Antes** de juntar esta branch na `main`, cole a string do Supabase em `DATABASE_URL` pelo painel (passo 5) e confirme que `/saude` está ok.
+  2. Junte a branch. Se o Blueprint estiver com sincronização automática, o Render aplica o `render.yaml` novo sozinho. Senão, a página do Blueprint mostra as mudanças antes de você clicar em **Apply**.
+  3. Depois, confira em **Environment** se `DATABASE_URL` continua com a string do Supabase e se a página do **malagon-db** ainda existe. Se a variável tiver voltado ao valor antigo, cole de novo.
+- Para **apagar** o `malagon-db` de verdade: página do banco → *Settings* → *Delete*. Faça isso só quando tiver certeza de que não vai voltar ao plano B.
 
 ## Ativar o Premium de um usuário (sem mexer no banco)
 Ainda não há cobrança: o admin libera o Premium manualmente.
@@ -164,8 +274,10 @@ Resposta: `{ total: 3, interessados: [ { email, usuarioId, criadoEm }, ... ] }` 
 Faça na ordem, de preferência numa janela anônima. Marque cada item:
 
 - [ ] **Saúde:** `/saude` mostra `"status":"ok"` e `"banco":"ok"`.
-- [ ] **Telas:** abra Home, Login, Financeiro, Acadêmico, Visto e Localização. Todas carregam; o cadeado do navegador aparece (HTTPS).
-- [ ] **Cadastro:** em Login → *Cadastrar-se Agora*, crie uma conta de teste. Você deve ir para a Home e ver **Sair** no menu.
+- [ ] **Telas:** abra Início, Login, Financeiro, Acadêmico, Visto e Localização. Todas carregam; o cadeado do navegador aparece (HTTPS).
+- [ ] **Cartões do Início:** aparecem *Euro hoje* (valor em R$ com a data), *Países no simulador* e *Itens no checklist de visto*, tudo em português. Se a cotação estiver fora do ar, aparece *"Indisponível agora"* (nunca um número inventado).
+- [ ] **Cores do Financeiro:** com orçamento alto, os cartões ficam verdes com ✓; com orçamento baixo, vermelhos com ✕ (*Orçamento insuficiente*). Confira nos temas claro e escuro.
+- [ ] **Cadastro:** em Login → *Cadastrar-se Agora*, crie uma conta de teste. Você deve ir para a tela Início e ver **Sair** no menu.
 - [ ] **Logout:** clique em **Sair**. O menu volta a mostrar **Login**.
 - [ ] **Login:** entre com a conta de teste. O menu mostra **Sair**.
 - [ ] **Senha fraca:** tente se cadastrar com a senha `12345678`. Deve aparecer *"Essa senha é muito comum..."*.
@@ -175,7 +287,7 @@ Faça na ordem, de preferência numa janela anônima. Marque cada item:
 - [ ] **Chat sem chave:** abra *Pergunte à IA* e envie uma pergunta. Deve aparecer a mensagem *"A IA ainda não está configurada no servidor."* numa caixinha, sem tela de erro nem travamento.
 - [ ] **Universidades:** abra `https://SEU-SITE.onrender.com/universidades`. Deve aparecer uma lista em texto (JSON) com a Universidade de Málaga. A tela **Acadêmico** usa outra fonte (lista Hipo) e deve buscar normalmente.
 - [ ] **Premium:** com a conta admin, ative o Premium da conta de teste (trecho acima) e confira em `/api/auth/eu` (logado com a conta de teste) que `"plano":"premium"`.
-- [ ] **Banco guarda os dados (Postgres):** crie uma conta de teste e anote o e-mail. Depois **force um reinício**: na página do serviço **malagon**, use a opção *Restart service* (se não achar, *Manual Deploy* → *Deploy latest commit* também reinicia) (ou espere uns 20 minutos sem acessar para o site dormir). Quando voltar, entre com a mesma conta: **ela tem que continuar existindo**. Se a conta sumiu, o site está usando SQLite: confira nos *Logs* se aparece `Banco conectado: PostgreSQL` e se a variável `DATABASE_URL` existe.
+- [ ] **Banco guarda os dados (Supabase):** crie uma conta de teste e anote o e-mail. Depois **force um reinício**: na página do serviço **malagon**, use a opção *Restart service* (se não achar, *Manual Deploy* → *Deploy latest commit* também reinicia) (ou espere uns 20 minutos sem acessar para o site dormir). Quando voltar, entre com a mesma conta: **ela tem que continuar existindo**. Se a conta sumiu, o site está usando SQLite: confira nos *Logs* se aparece `Banco conectado: PostgreSQL (Supabase)` e se a variável `DATABASE_URL` existe.
 - [ ] **Feedback (rota no ar):** no console, rode `fetch("/api/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(r=>r.json()).then(console.log)`. Deve responder *"Envie pergunta, resposta e util (true ou false)."* (a rota está viva e validando).
 
 - [ ] **Progresso do visto na conta:** logado, abra **Visto**, marque 3 itens de um país. Saia, abra outro navegador (ou janela anônima), entre com a mesma conta: os 3 itens aparecem marcados.

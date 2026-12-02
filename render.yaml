@@ -2,23 +2,31 @@
 # Usado pela opção "Blueprint" do Render: ele lê este arquivo e cria o serviço sozinho.
 # NENHUM segredo fica aqui: as chaves são preenchidas no painel do Render.
 
-# Banco PostgreSQL grátis do Render (1 GB).
-# ATENÇÃO: o banco grátis EXPIRA 30 dias depois de criado (há mais 14 dias de carência
-# para passar a um plano pago; depois disso ele é apagado). Veja o README.
-databases:
-  - name: malagon-db
-    plan: free
-    region: oregon        # o banco e o site precisam estar na MESMA região
-    databaseName: malagon
-    user: malagon
-    ipAllowList: []       # lista vazia = só o próprio Render acessa (nada de acesso pela internet)
+# ---------------------------------------------------------------------------
+# BANCO: agora é o Postgres do SUPABASE (DATABASE_URL colocada à mão no painel).
+#
+# PLANO B (desligado): banco PostgreSQL grátis do próprio Render (1 GB).
+# Ele EXPIRA 30 dias depois de criado (+14 dias de carência; depois é apagado).
+# O bloco fica comentado, e não apagado, para voltar a ele se o Supabase falhar:
+# basta tirar os "#" das linhas abaixo e trocar DATABASE_URL lá embaixo por "fromDatabase".
+# IMPORTANTE: comentar este bloco NÃO apaga o banco malagon-db que já existe no Render
+# (veja o README, seção "Banco no Supabase"). Apagar, só à mão, no painel.
+#
+# databases:
+#   - name: malagon-db
+#     plan: free
+#     region: oregon        # o banco e o site precisam estar na MESMA região
+#     databaseName: malagon
+#     user: malagon
+#     ipAllowList: []       # lista vazia = só o próprio Render acessa (nada de acesso pela internet)
+# ---------------------------------------------------------------------------
 
 services:
   - type: web
     name: malagon
     runtime: node
-    plan: free              # grátis: "dorme" sem uso; os dados ficam no Postgres, então não se perdem
-    region: oregon          # mesma região do banco
+    plan: free              # grátis: "dorme" sem uso; os dados ficam no Postgres (Supabase), então não se perdem
+    region: oregon          # região do site (o banco no Supabase pode ficar em São Paulo; veja o README)
     branch: main
     buildCommand: npm ci    # instala as dependências exatamente como no package-lock.json
     startCommand: npm start
@@ -41,7 +49,12 @@ services:
       - key: IA_LIMITE_GLOBAL_DIA
         value: "300"
       - key: DATABASE_URL
-        fromDatabase:       # o Render preenche sozinho com a URL INTERNA do banco acima
-          name: malagon-db
-          property: connectionString
-      # DB_SSL não é necessário: a conexão interna do Render não exige SSL.
+        sync: false         # PREENCHER no painel: string do Supabase, "Session pooler", porta 5432 (veja o README)
+      # SSL: liga sozinho porque o endereço do Supabase é remoto (o Supabase exige SSL).
+      - key: DB_SSL_CA
+        sync: false         # RECOMENDADO: certificado do Supabase (texto do arquivo baixado no painel) para conferir o servidor
+      # Plano B do banco do Render: troque o "sync: false" de DATABASE_URL por
+      #   fromDatabase:
+      #     name: malagon-db
+      #     property: connectionString
+      # e descomente o bloco "databases" lá em cima.
