@@ -1,0 +1,47 @@
+# Configuração do Render (https://render.com) para o Malagon.
+# Usado pela opção "Blueprint" do Render: ele lê este arquivo e cria o serviço sozinho.
+# NENHUM segredo fica aqui: as chaves são preenchidas no painel do Render.
+
+# Banco PostgreSQL grátis do Render (1 GB).
+# ATENÇÃO: o banco grátis EXPIRA 30 dias depois de criado (há mais 14 dias de carência
+# para passar a um plano pago; depois disso ele é apagado). Veja o README.
+databases:
+  - name: malagon-db
+    plan: free
+    region: oregon        # o banco e o site precisam estar na MESMA região
+    databaseName: malagon
+    user: malagon
+    ipAllowList: []       # lista vazia = só o próprio Render acessa (nada de acesso pela internet)
+
+services:
+  - type: web
+    name: malagon
+    runtime: node
+    plan: free              # grátis: "dorme" sem uso; os dados ficam no Postgres, então não se perdem
+    region: oregon          # mesma região do banco
+    branch: main
+    buildCommand: npm ci    # instala as dependências exatamente como no package-lock.json
+    startCommand: npm start
+    healthCheckPath: /saude # o Render chama esta rota para saber se o site está vivo
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production   # liga o cookie Secure e a checagem forte do JWT_SECRET
+      - key: TRUST_PROXY
+        value: "1"          # o Render tem um proxy na frente; assim pegamos o IP real do usuário
+      - key: JWT_SECRET
+        generateValue: true # o Render gera um segredo aleatório e forte (ninguém precisa digitar)
+      - key: ANTHROPIC_API_KEY
+        sync: false         # PREENCHER no painel quando houver chave da IA (pode ficar em branco por enquanto)
+      - key: ADMIN_EMAILS
+        sync: false         # PREENCHER: e-mails dos admins, separados por vírgula
+      - key: IA_LIMITE_VISITANTE
+        value: "3"
+      - key: IA_LIMITE_GLOBAL_DIA
+        value: "300"
+      - key: DATABASE_URL
+        fromDatabase:       # o Render preenche sozinho com a URL INTERNA do banco acima
+          name: malagon-db
+          property: connectionString
+      # DB_SSL não é necessário: a conexão interna do Render não exige SSL.

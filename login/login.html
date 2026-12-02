@@ -38,18 +38,19 @@
         <div class="input-box">
           <div class="label-row">
             <label>Senha</label>
-            <a href="#" class="esqueci-link">Esqueceu a senha?</a>
+            <span class="esqueci-link" style="color: var(--text-muted);">Recuperar senha: em breve</span>
           </div>
           <input type="password" placeholder="••••••••" required>
         </div>
 
         <button type="submit" class="btn btn-primary">Entrar na Plataforma →</button>
 
-        <div class="divisor">
+        <!-- Login com Google/GitHub ainda não existe: escondido até ser implementado -->
+        <div class="divisor" style="display: none;">
           <span>ou entre com</span>
         </div>
 
-        <div class="social-login">
+        <div class="social-login" style="display: none;">
           <button type="button" class="btn-social">
             <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google"> Google
           </button>
