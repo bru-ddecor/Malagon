@@ -2,7 +2,8 @@
 // quando alguém tenta adivinhar a senha testando muitas combinações).
 //
 // Regra: depois de X senhas erradas para o mesmo e-mail vindo do mesmo IP,
-// o login fica bloqueado por alguns minutos. Também há um limite maior por IP,
+// o login fica bloqueado por alguns minutos. A troca de senha usa a mesma regra,
+// contando pela conta logada em vez do e-mail digitado (veja contarPelaConta). Também há um limite maior por IP,
 // para quem tenta vários e-mails diferentes.
 // Obs.: fica na memória; reiniciar o servidor zera a contagem.
 
@@ -14,10 +15,11 @@ const JANELA_MS = authConfig.bloqueioMinutos * 60 * 1000;
 
 function chaves(req) {
     const ip = req.ip || "desconhecido";
-    const email = String(req.body?.email || "").trim().toLowerCase().slice(0, 254);
+    // No login, a conta é o e-mail digitado; na troca de senha, é o id de quem está logado.
+    const conta = req.chaveConta || String(req.body?.email || "").trim().toLowerCase().slice(0, 254);
     return [
         { chave: "ip:" + ip, limite: LIMITE_POR_IP },
-        { chave: "email:" + ip + "|" + email, limite: authConfig.maxTentativas }
+        { chave: "email:" + ip + "|" + conta, limite: authConfig.maxTentativas }
     ];
 }
 
@@ -30,10 +32,17 @@ export function verificarBloqueio(req, res, next) {
             const minutos = Math.ceil((f.bloqueadoAte - agora) / 60000);
             res.set("Retry-After", String(Math.ceil((f.bloqueadoAte - agora) / 1000)));
             return res.status(429).json({
-                mensagem: `Muitas tentativas de login. Tente novamente em ${minutos} minuto(s).`
+                mensagem: `Muitas tentativas ${req.chaveConta ? "com a senha atual errada" : "de login"}. Tente novamente em ${minutos} minuto(s).`
             });
         }
     }
+    next();
+}
+
+// Middleware da troca de senha: conta as tentativas pela conta logada.
+// Usar depois de lerUsuario/exigirLogin.
+export function contarPelaConta(req, res, next) {
+    req.chaveConta = "usuario:" + req.usuario.id;
     next();
 }
 
@@ -67,22 +76,35 @@ setInterval(() => {
     }
 }, 10 * 60 * 1000).unref();
 
-// Limite de cadastros por IP: no máximo 10 contas novas por hora.
+// Limite de cadastros por IP: no máximo 10 tentativas "de verdade" por hora.
 // Evita que alguém crie contas em massa ou use o cadastro para testar e-mails.
+// Só contam as tentativas que passaram da validação (chegam ao banco): errar o
+// formato do e-mail ou escolher uma senha fraca não gasta o limite da rede
+// (importante em redes compartilhadas, como o Wi-Fi da escola).
 const cadastros = new Map(); // ip -> { inicio, total }
 const MAX_CADASTROS_HORA = 10;
 
-export function limiteCadastro(req, res, next) {
+function usoCadastro(req) {
     const ip = req.ip || "desconhecido";
-    const agora = Date.now();
     let c = cadastros.get(ip);
-    if (!c || agora - c.inicio > 60 * 60 * 1000) c = { inicio: agora, total: 0 };
-    if (c.total >= MAX_CADASTROS_HORA) {
+    if (!c || Date.now() - c.inicio > 60 * 60 * 1000) {
+        c = { inicio: Date.now(), total: 0 };
+        cadastros.set(ip, c);
+    }
+    return c;
+}
+
+// Middleware: só CONFERE se a rede já passou do limite.
+export function limiteCadastro(req, res, next) {
+    if (usoCadastro(req).total >= MAX_CADASTROS_HORA) {
         return res.status(429).json({ mensagem: "Muitos cadastros feitos a partir desta rede. Tente mais tarde." });
     }
-    c.total += 1;
-    cadastros.set(ip, c);
     next();
+}
+
+// Chamada pelo controller quando os dados são válidos e o cadastro vai ao banco: aí conta.
+export function contarCadastro(req) {
+    usoCadastro(req).total += 1;
 }
 
 setInterval(() => {

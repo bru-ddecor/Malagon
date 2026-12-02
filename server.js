@@ -34,7 +34,7 @@ app.use("/saude", saudeRoutes); //GET /saude -> o site está no ar?
 
 // Entrega o site (HTML/CSS/JS/imagens) pelo próprio servidor.
 // Só as pastas públicas: backend, .env e package.json NÃO ficam acessíveis.
-for (const pasta of ["home", "login", "financeiro", "academico", "visto", "local", "shared", "img"]) {
+for (const pasta of ["home", "login", "financeiro", "academico", "visto", "local", "conta", "shared", "img"]) {
   app.use("/" + pasta, express.static(path.join(__dirname, pasta)));
 }
 app.get("/", (req, res) => res.redirect("/home/home.html"));

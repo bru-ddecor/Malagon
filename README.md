@@ -40,6 +40,7 @@ Tabelas (modelos em `backend/models`): `usuarios`, `universidades`, `progresso_v
 | POST | `/api/auth/login` | não | `{ email, senha }` |
 | POST | `/api/auth/logout` | não | apaga o cookie da sessão |
 | GET | `/api/auth/eu` | não | `{ logado, usuario }` (`usuario.admin` diz se é administrador) |
+| POST | `/api/auth/senha` | sim | `{ senhaAtual, senhaNova }` troca a senha; mantém esta sessão e encerra as outras |
 | POST | `/api/chat` | não | IA (visitante 3/dia, grátis 10/dia, premium/admin ilimitado, teto global/dia) |
 | POST | `/api/feedback` | não | `{ pergunta, resposta, util, token }` avalia uma resposta da IA |
 | PATCH | `/api/admin/usuarios/plano` | admin | `{ email, plano }` muda o plano (`gratis` ou `premium`) |
@@ -49,9 +50,15 @@ Tabelas (modelos em `backend/models`): `usuarios`, `universidades`, `progresso_v
 - Senha com bcrypt (custo 12); só o hash vai para o banco e ele nunca sai na API.
 - Sessão: JWT (validade 7 dias) em cookie `httpOnly`, `SameSite=Lax`, `Secure` em produção. Segredo em `JWT_SECRET` (em produção o servidor recusa segredo vazio, curto ou de exemplo).
 - Validação de nome, e-mail e senha (8 a 72 caracteres).
-- 5 senhas erradas (mesmo e-mail + IP) bloqueiam o login por 15 minutos; limite extra por IP e de 10 cadastros/hora por IP.
+- **Senhas fracas recusadas** no cadastro e na troca: lista curta de senhas muito comuns (`backend/dados/senhasComuns.js`, ex.: `12345678`, `password`, `qwerty123`, `senha123`), um caractere repetido (`aaaaaaaa`) e senha igual ao e-mail. A lista é curta de propósito: barra as piores, não todas as fracas.
+- 5 senhas erradas (mesmo e-mail + IP) bloqueiam o login por 15 minutos; limite extra por IP. Cadastro: 10 tentativas válidas por hora por rede (senha fraca ou e-mail mal digitado não gastam o limite).
 - Mesma mensagem para "e-mail não existe" e "senha errada" (e mesmo tempo de resposta).
+- **Troca de senha** (página **Minha conta**, no menu quando logado):
+  - exige estar logado e confirmar a senha atual com bcrypt;
+  - a senha atual errada conta no mesmo limite do login (5 erros → 15 minutos de bloqueio), com mensagem genérica;
+  - **encerra as outras sessões**: o token leva uma "marca" calculada a partir do hash da senha (HMAC); quando a senha muda, todos os tokens antigos deixam de valer (útil se a senha vazou e alguém já tinha entrado). A sessão de quem trocou recebe um token novo e continua logada.
 - Logs sem senha, hash, token ou e-mail.
+- ℹ️ Ao publicar a versão com troca de senha, quem já estava logado precisa **entrar de novo uma vez** (os tokens antigos não têm a "marca da senha"). É esperado.
 
 ---
 
@@ -118,6 +125,7 @@ Abra `https://SEU-SITE.onrender.com/saude` (o endereço aparece no topo da pági
 O site ainda não confirma e-mail. Se um e-mail da lista `ADMIN_EMAILS` ainda não tiver conta, **qualquer pessoa** poderia se cadastrar com ele e virar admin. Por isso:
 1. Abra `https://SEU-SITE.onrender.com/login/login.html` → **Cadastrar-se Agora** → crie a conta com o e-mail que está em `ADMIN_EMAILS`.
 2. Confira: abra `https://SEU-SITE.onrender.com/api/auth/eu` e veja `"admin":true`.
+   - Use uma senha forte e só sua. **Se desconfiar que a senha de admin vazou**, troque na hora em **Minha conta** (menu do site): isso também desconecta quem tiver entrado com a senha antiga.
 3. Com o Postgres, a conta de admin **continua existindo** quando o site dorme ou reinicia. Só refaça se trocar de banco (por exemplo, quando o Postgres grátis expirar e você criar outro).
 
 ## Ativar o Premium de um usuário (sem mexer no banco)
@@ -145,6 +153,9 @@ Faça na ordem, de preferência numa janela anônima. Marque cada item:
 - [ ] **Cadastro:** em Login → *Cadastrar-se Agora*, crie uma conta de teste. Você deve ir para a Home e ver **Sair** no menu.
 - [ ] **Logout:** clique em **Sair**. O menu volta a mostrar **Login**.
 - [ ] **Login:** entre com a conta de teste. O menu mostra **Sair**.
+- [ ] **Senha fraca:** tente se cadastrar com a senha `12345678`. Deve aparecer *"Essa senha é muito comum..."*.
+- [ ] **Trocar senha:** logado, abra **Minha conta** no menu e troque a senha. Deve aparecer *"Senha alterada!..."* e você continua logado. Saia e entre com a senha **nova** (a antiga não deve funcionar).
+- [ ] **Outras sessões encerradas:** entre na mesma conta em dois navegadores (ou um normal e um anônimo). Troque a senha em um deles; no outro, recarregue a página: ele deve voltar a mostrar **Login**.
 - [ ] **Senha errada:** saia e erre a senha 6 vezes. Na 6ª deve aparecer *"Muitas tentativas de login..."*.
 - [ ] **Chat sem chave:** abra *Pergunte à IA* e envie uma pergunta. Deve aparecer a mensagem *"A IA ainda não está configurada no servidor."* numa caixinha, sem tela de erro nem travamento.
 - [ ] **Universidades:** abra `https://SEU-SITE.onrender.com/universidades`. Deve aparecer uma lista em texto (JSON) com a Universidade de Málaga. A tela **Acadêmico** usa outra fonte (lista Hipo) e deve buscar normalmente.
