@@ -6,6 +6,7 @@
     { href: '../academico/academico.html',   label: 'Acadêmico' },
     { href: '../visto/visto.html',           label: 'Visto' },
     { href: '../local/local.html',           label: 'Localização' },
+    { href: '../planos/planos.html',         label: 'Planos' },
     { href: '../login/login.html',           label: 'Login', classe: 'login' }
   ];
 
@@ -82,6 +83,13 @@
 
       const link = document.querySelector('.nav .links a.login');
       if (!link) return;
+
+      // Link "Minha conta" (dados e troca de senha), antes do botão Sair.
+      const conta = document.createElement('a');
+      conta.href = '../conta/conta.html';
+      conta.textContent = 'Minha conta';
+      if (window.location.pathname.toLowerCase().endsWith('/conta.html')) conta.className = 'ativo';
+      link.before(conta);
       link.textContent = 'Sair';
       link.href = '#';
       link.title = 'Logado como ' + dados.usuario.nome;

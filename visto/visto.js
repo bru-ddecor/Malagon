@@ -230,6 +230,17 @@ function chaveStorage() {
 }
 
 function carregarProgresso() {
+    // [Etapa 5] Se a pessoa estiver logada, o progresso vem da conta (arquivo vistoConta.js).
+    if (window.vistoConta && window.vistoConta.logado) {
+        const pais = paisAtual;
+        concluidos = window.vistoConta.emCache(pais);      // mostra o que já sabemos
+        window.vistoConta.carregar(pais, (lista) => {       // e busca no servidor
+            if (pais !== paisAtual) return;                 // trocou de país no meio: ignora
+            concluidos = new Set(lista);
+            renderTudo();
+        });
+        return;
+    }
     try {
         const bruto = localStorage.getItem(chaveStorage());
         concluidos = new Set(bruto ? JSON.parse(bruto) : []);
@@ -239,6 +250,11 @@ function carregarProgresso() {
 }
 
 function salvarProgresso() {
+    // [Etapa 5] Logado: salva na conta, e não no navegador.
+    if (window.vistoConta && window.vistoConta.logado) {
+        window.vistoConta.salvar(paisAtual, concluidos);
+        return;
+    }
     try {
         localStorage.setItem(chaveStorage(), JSON.stringify([...concluidos]));
     } catch (e) {
@@ -549,6 +565,9 @@ function inicializar() {
     carregarProgresso();
     renderDicas();
     renderTudo();
+    // [Etapa 5] Confere se está logado; se estiver, junta o progresso deste aparelho à conta
+    // e recarrega a lista vinda da conta. Visitante: nada muda.
+    if (window.vistoConta) window.vistoConta.iniciar(() => { carregarProgresso(); renderTudo(); });
 }
 
 inicializar();

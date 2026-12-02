@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planos | Malagon</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/navbar.css">
+    <link rel="stylesheet" href="planos.css">
+</head>
+<body>
+
+    <main class="planos-wrapper">
+        <h1>Planos</h1>
+        <p class="planos-sub">Compare o que cada plano oferece <strong>hoje</strong>. O que ainda está sendo construído aparece como "em breve".</p>
+
+        <div class="planos-grade">
+            <!-- GRÁTIS -->
+            <section class="plano-card">
+                <h2>Grátis</h2>
+                <p class="plano-preco">R$ 0</p>
+                <ul class="plano-lista">
+                    <li class="tem">Todas as telas: Financeiro, Acadêmico, Visto e Localização</li>
+                    <li class="tem">IA sem conta: <strong data-limite="visitante">3</strong> perguntas por dia</li>
+                    <li class="tem">IA com conta grátis: <strong data-limite="gratis">10</strong> perguntas por dia</li>
+                    <li class="tem">Checklist de visto salvo na sua conta (acesse de qualquer aparelho)</li>
+                </ul>
+                <a class="plano-btn secundario" href="../login/login.html" id="btnCriarConta">Criar conta grátis</a>
+            </section>
+
+            <!-- PREMIUM -->
+            <section class="plano-card destaque">
+                <span class="plano-selo">Lançamento</span>
+                <h2>Premium</h2>
+                <p class="plano-preco">R$ 24,90<small>/mês</small></p>
+                <p class="plano-preco-nota">preço de lançamento</p>
+                <ul class="plano-lista">
+                    <li class="tem">Tudo do plano Grátis</li>
+                    <li class="tem">IA sem limite diário por pessoa*</li>
+                    <li class="breve">Análise dos seus documentos (ex.: documentos do visto) <span class="selo-breve">em breve</span></li>
+                    <li class="breve">Relatórios personalizados do seu planejamento <span class="selo-breve">em breve</span></li>
+                </ul>
+
+                <p class="plano-aviso">Ainda não estamos cobrando. Durante o lançamento, o Premium é liberado manualmente.</p>
+
+                <!-- Registro de interesse: NÃO cobra nada -->
+                <form id="formInteresse" novalidate>
+                    <div id="campoEmail">
+                        <label for="emailInteresse">Seu e-mail</label>
+                        <input type="email" id="emailInteresse" placeholder="seuemail@exemplo.com" maxlength="254" autocomplete="email">
+                    </div>
+                    <p class="plano-logado" id="textoLogado" hidden></p>
+                    <button type="submit" class="plano-btn">Quero ser Premium</button>
+                    <p class="plano-msg" id="msgInteresse" role="alert"></p>
+                </form>
+                <p class="plano-ja" id="jaPremium" hidden></p>
+            </section>
+        </div>
+
+        <p class="planos-nota">* Para controlar custos, existe um teto de uso da IA somando o site inteiro por dia. Se ele for atingido, a IA volta no dia seguinte para todos.</p>
+        <p class="planos-nota">Ao registrar interesse, guardamos só o seu e-mail para avisar sobre o Premium. Veja a <a href="../legal/privacidade.html">Política de Privacidade</a> e os <a href="../legal/termos.html">Termos de Uso</a>.</p>
+    </main>
+
+    <script src="../shared/navbar.js"></script>
+    <script src="planos.js"></script>
+</body>
+</html>

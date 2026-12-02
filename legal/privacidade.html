@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Política de Privacidade (rascunho) | Malagon</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/navbar.css">
+    <link rel="stylesheet" href="legal.css">
+</head>
+<body>
+<main class="legal">
+    <h1>Política de Privacidade</h1>
+    <p class="data">Versão de rascunho — dezembro de 2026</p>
+
+    <div class="rascunho">
+        <strong>Rascunho — revisar antes de cobrar.</strong> Este texto descreve o que o site faz hoje, mas ainda não foi revisado por um profissional de direito. Os trechos <span class="preencher">em destaque</span> precisam ser preenchidos.
+    </div>
+
+    <h2>1. Quem somos</h2>
+    <p>O Malagon é uma plataforma de planejamento de intercâmbio criada como Trabalho de Conclusão de Curso (TCC) na Etec Antonio Furlan. Responsável pelos dados: <span class="preencher">[nome do responsável]</span>. Contato: <span class="preencher">[e-mail de contato do projeto]</span>.</p>
+
+    <h2>2. O que coletamos e para quê</h2>
+    <ul>
+        <li><strong>Conta:</strong> nome, e-mail, perfil acadêmico (opcional), plano (grátis ou premium) e datas de criação/alteração. Serve para você entrar e usar os recursos da conta.</li>
+        <li><strong>Senha:</strong> nunca guardamos a sua senha. Guardamos apenas um <em>hash</em> (bcrypt), uma "impressão digital" que não permite descobrir a senha.</li>
+        <li><strong>Progresso do checklist de visto:</strong> quais itens você marcou em cada país, para mostrar o mesmo progresso em qualquer aparelho (só com conta).</li>
+        <li><strong>Perguntas à IA:</strong> o texto da conversa é enviado ao provedor de IA para gerar a resposta. <strong>Não guardamos o histórico das conversas.</strong> Só guardamos uma pergunta e a resposta quando você clica em "útil" ou "não útil", junto com a avaliação (e a sua conta, se estiver logado), para melhorar as respostas.</li>
+        <li><strong>Interesse no Premium:</strong> se você clicar em "Quero ser Premium", guardamos o seu e-mail (e a sua conta, se estiver logado) para avisar quando o plano estiver disponível.</li>
+        <li><strong>Dados técnicos:</strong> o endereço IP é usado <em>apenas na memória do servidor</em> para aplicar limites (perguntas à IA por dia, tentativas de login, cadastros) e é descartado ao reiniciar o servidor; ele não é gravado no nosso banco de dados. O provedor de hospedagem pode registrar dados de acesso (como IP) nos próprios registros.</li>
+    </ul>
+
+    <h2>3. Cookies e armazenamento no navegador</h2>
+    <ul>
+        <li><code>malagon_sessao</code>: cookie de login (válido por 7 dias), protegido (<em>httpOnly</em>), usado só para saber que você está logado. Não usamos cookies de propaganda nem de rastreamento.</li>
+        <li>No seu navegador (localStorage) ficam: o tema claro/escuro, a data de embarque do checklist e, para quem não tem conta, os itens marcados no checklist. Esses dados não são enviados ao servidor, exceto quando você entra na conta: aí os itens marcados no aparelho são juntados ao progresso da conta.</li>
+    </ul>
+
+    <h2>4. Com quem os dados são compartilhados</h2>
+    <ul>
+        <li><strong>Provedor de IA</strong> (hoje, Anthropic): recebe o texto das perguntas enviadas ao chat, conforme a política de privacidade dele.</li>
+        <li><strong>Hospedagem e banco de dados</strong> (hoje, Render, com servidores nos EUA): guarda os dados da conta descritos acima. Por isso há transferência internacional de dados <span class="preencher">[revisar a base legal na LGPD]</span>.</li>
+        <li><strong>Serviços usados pelas telas</strong> (o seu navegador acessa diretamente e eles recebem, no mínimo, o seu IP): Google Fonts (fontes), Frankfurter (câmbio), Wikipedia (resumo de universidades), jsDelivr (lista de universidades), Nominatim/OpenStreetMap (busca de cidades), CARTO e unpkg (mapa), cdnjs (gerar PDF), Clearbit, Unsplash, Flaticon e SVG Repo (imagens e logotipos).</li>
+        <li>Não vendemos dados pessoais.</li>
+    </ul>
+
+    <h2>5. Por quanto tempo guardamos</h2>
+    <ul>
+        <li>Conta e progresso do visto: enquanto a conta existir, ou até você pedir a exclusão.</li>
+        <li>Avaliações da IA e interesse no Premium: até você pedir a exclusão ou até o fim do projeto <span class="preencher">[definir prazo]</span>.</li>
+        <li>Observação: durante o TCC usamos um banco de dados gratuito que expira; se ele expirar, os dados podem ser perdidos.</li>
+    </ul>
+
+    <h2>6. Seus direitos e como pedir exclusão</h2>
+    <p>Pela LGPD você pode pedir acesso, correção e exclusão dos seus dados. Hoje é possível trocar a senha pela página <a href="../conta/conta.html">Minha conta</a>. Para pedir acesso ou exclusão, escreva para <span class="preencher">[e-mail de contato do projeto]</span> a partir do e-mail da conta. Respondemos em até <span class="preencher">[prazo]</span> dias.</p>
+
+    <h2>7. Segurança</h2>
+    <p>Senhas com hash bcrypt, cookie de sessão protegido, conexão HTTPS, limite de tentativas de login e chaves de serviços guardadas só no servidor. Nenhum sistema é 100% seguro; se houver um incidente que afete você, avisaremos.</p>
+
+    <h2>8. Menores de idade</h2>
+    <p><span class="preencher">[revisar]</span> Se você tem menos de 18 anos, use o site com conhecimento dos seus responsáveis.</p>
+
+    <h2>9. Mudanças</h2>
+    <p>Esta política pode mudar (por exemplo, quando houver cobrança). A data no topo indica a versão.</p>
+    <p>Veja também os <a href="termos.html">Termos de Uso</a>.</p>
+</main>
+<script src="../shared/navbar.js"></script>
+</body>
+</html>

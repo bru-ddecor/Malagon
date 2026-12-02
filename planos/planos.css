@@ -1,0 +1,82 @@
+/* Página de planos — usa as variáveis de tema da navbar (claro/escuro). */
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+body { min-height: 100vh; }
+
+/* Garante que o atributo "hidden" sempre esconda (mesmo em elementos com display próprio). */
+[hidden] { display: none !important; }
+
+.planos-wrapper { max-width: 960px; margin: 0 auto; padding: 110px 24px 60px; }
+.planos-wrapper h1 { font-size: 32px; font-weight: 700; color: var(--color-text); margin-bottom: 6px; }
+.planos-sub { color: var(--color-muted); font-size: 14px; margin-bottom: 30px; }
+
+.planos-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; align-items: start; }
+
+.plano-card {
+    position: relative;
+    background: var(--bg-card-alt);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: 28px 26px;
+    box-shadow: var(--shadow-card);
+}
+.plano-card.destaque { border: 2px solid #ff7a00; }
+
+.plano-selo {
+    position: absolute; top: -12px; right: 20px;
+    background: #ff7a00; color: #fff;
+    font-size: 11px; font-weight: 600; letter-spacing: .5px;
+    padding: 4px 12px; border-radius: 999px;
+}
+
+.plano-card h2 { font-size: 20px; font-weight: 600; color: var(--color-text); }
+.plano-preco { font-size: 34px; font-weight: 700; color: var(--color-text); margin-top: 8px; }
+.plano-preco small { font-size: 15px; font-weight: 500; color: var(--color-muted); }
+.plano-preco-nota { font-size: 12px; color: var(--color-logo); font-weight: 600; margin-top: -2px; }
+
+.plano-lista { list-style: none; margin: 20px 0; display: grid; gap: 10px; }
+.plano-lista li { font-size: 14px; color: var(--color-text); padding-left: 24px; position: relative; line-height: 1.45; }
+.plano-lista li.tem::before { content: "✓"; position: absolute; left: 0; color: #2fb67c; font-weight: 700; }
+.plano-lista li.breve { color: var(--color-muted); }
+.plano-lista li.breve::before { content: "…"; position: absolute; left: 2px; color: var(--color-muted2); font-weight: 700; }
+
+.selo-breve {
+    display: inline-block; margin-left: 4px;
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px;
+    color: var(--color-muted); border: 1px dashed var(--color-muted2);
+    border-radius: 6px; padding: 0 6px;
+}
+
+.plano-aviso {
+    font-size: 13px; color: var(--color-text);
+    background: rgba(255,122,0,0.10); border: 1px solid rgba(255,122,0,0.35);
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 16px;
+}
+
+#formInteresse label { display: block; font-size: 13px; color: var(--color-muted); margin-bottom: 6px; }
+#formInteresse input {
+    width: 100%; padding: 11px 14px; margin-bottom: 12px;
+    border-radius: 10px; border: 1px solid var(--color-border);
+    background: var(--bg-input); color: var(--color-text); font-size: 14px; outline: none;
+}
+#formInteresse input:focus { border-color: var(--color-logo); }
+.plano-logado { font-size: 13px; color: var(--color-muted); margin-bottom: 12px; word-break: break-all; }
+
+.plano-btn {
+    display: inline-block; width: 100%; text-align: center;
+    padding: 12px 22px; border: none; border-radius: 10px;
+    background: #ff7a00; color: #fff; font-size: 14px; font-weight: 600;
+    text-decoration: none; cursor: pointer;
+}
+.plano-btn:hover { background: #e06d00; }
+.plano-btn:disabled { opacity: .6; cursor: default; }
+.plano-btn.secundario { background: transparent; color: var(--color-logo); border: 1px solid var(--color-logo); }
+.plano-btn.secundario:hover { background: rgba(255,122,0,0.08); }
+
+.plano-msg { min-height: 18px; margin-top: 10px; font-size: 13px; }
+.plano-msg.erro { color: #ff5c5c; }
+.plano-msg.ok { color: #2fb67c; }
+.plano-ja { font-size: 14px; font-weight: 600; color: #2fb67c; }
+
+.planos-nota { font-size: 12px; color: var(--color-muted); margin-top: 18px; line-height: 1.5; }
+.planos-nota a { color: var(--color-logo); }

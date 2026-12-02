@@ -119,7 +119,14 @@
 
         if (!res.ok) {
           historico.pop(); // pergunta não respondida não entra no histórico
-          adicionar("erro", dados.mensagem || "Não consegui responder agora.");
+          const erro = adicionar("erro", dados.mensagem || "Não consegui responder agora.");
+          // Limite diário atingido: mostra o link para a página de planos.
+          // Só aceita o endereço fixo da página de planos (nada vindo de fora vira link).
+          if (res.status === 429 && dados.planos === "/planos/planos.html") {
+            const link = el("a", "mia-link-planos", "Ver planos →");
+            link.href = dados.planos;
+            erro.append(document.createElement("br"), link);
+          }
         } else {
           historico.push({ role: "assistant", content: dados.resposta });
           const msgIa = adicionar("ia", dados.resposta);

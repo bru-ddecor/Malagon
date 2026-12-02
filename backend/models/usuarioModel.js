@@ -28,21 +28,37 @@ const Usuario = sequelize.define("Usuario", {
         allowNull: false
     },
 
+    // Texto com lista de valores aceitos (em vez de ENUM): funciona igual
+    // no SQLite, no PostgreSQL e no MySQL, e é fácil acrescentar planos depois.
     plano: {
-        type: DataTypes.ENUM("gratis", "premium"),
+        type: DataTypes.STRING(10),
         allowNull: false,
-        defaultValue: "gratis"
+        defaultValue: "gratis",
+        validate: {
+            isIn: { args: [["gratis", "premium"]], msg: "Plano inválido." }
+        }
     },
 
     // Objetivo escolhido no formulário de cadastro (opcional).
     perfil: {
-        type: DataTypes.ENUM("graduacao", "pos", "idioma", "pesquisa"),
-        allowNull: true
+        type: DataTypes.STRING(20),
+        allowNull: true,
+        validate: {
+            isIn: { args: [["graduacao", "pos", "idioma", "pesquisa"]], msg: "Perfil inválido." }
+        }
     }
 }, {
     tableName: "usuarios",
     createdAt: "criadoEm",
-    updatedAt: "atualizadoEm"
+    updatedAt: "atualizadoEm",
+    hooks: {
+        // Antes de validar/salvar, guarda o e-mail sempre sem espaços e em minúsculas.
+        // Importante no PostgreSQL, que diferencia "Ana@x.com" de "ana@x.com":
+        // assim a regra de e-mail único não é burlada trocando maiúsculas.
+        beforeValidate(usuario) {
+            if (typeof usuario.email === "string") usuario.email = usuario.email.trim().toLowerCase();
+        }
+    }
 });
 
 // Quando o usuário vira JSON (resposta da API), o hash da senha é removido.

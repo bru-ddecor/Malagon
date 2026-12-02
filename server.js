@@ -10,6 +10,10 @@ import universidadeRoutes from "./backend/routes/universidadeRoutes.js"; //Aqui 
 import chatRoutes from "./backend/routes/chatRoutes.js"; //Rotas da IA
 import authRoutes from "./backend/routes/authRoutes.js"; //Rotas de cadastro e login
 import feedbackRoutes from "./backend/routes/feedbackRoutes.js"; //Avaliação das respostas da IA
+import adminRoutes from "./backend/routes/adminRoutes.js"; //Ações de administrador (ex.: ativar Premium)
+import saudeRoutes from "./backend/routes/saudeRoutes.js"; //Health-check para a hospedagem
+import progressoVistoRoutes from "./backend/routes/progressoVistoRoutes.js"; //Checklist de visto salvo na conta
+import planosRoutes from "./backend/routes/planosRoutes.js"; //Planos e "Quero ser Premium"
 import { iniciarBanco } from "./backend/models/index.js"; //Conexão com o banco (Sequelize)
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -27,13 +31,18 @@ app.use("/universidades", universidadeRoutes); //Aqui informamos ao Express que 
 app.use("/api/chat", chatRoutes); //Requisições para /api/chat vão para a IA
 app.use("/api/auth", authRoutes); //Cadastro, login, logout e "quem sou eu"
 app.use("/api/feedback", feedbackRoutes); //Botão "útil / não útil" do chat
+app.use("/api/admin", adminRoutes); //Só administradores (ADMIN_EMAILS)
+app.use("/saude", saudeRoutes); //GET /saude -> o site está no ar?
+app.use("/api/progresso-visto", progressoVistoRoutes); //Progresso do visto (exige login)
+app.use("/api/planos", planosRoutes); //Limites dos planos e registro de interesse
 
 // Entrega o site (HTML/CSS/JS/imagens) pelo próprio servidor.
 // Só as pastas públicas: backend, .env e package.json NÃO ficam acessíveis.
-for (const pasta of ["home", "login", "financeiro", "academico", "visto", "local", "shared", "img"]) {
+for (const pasta of ["home", "login", "financeiro", "academico", "visto", "local", "conta", "planos", "legal", "shared", "img"]) {
   app.use("/" + pasta, express.static(path.join(__dirname, pasta)));
 }
 app.get("/", (req, res) => res.redirect("/home/home.html"));
+app.get(["/planos", "/planos/"], (req, res) => res.redirect("/planos/planos.html")); //endereço curto: /planos
 
 // Tratamento de erros (ex.: JSON mal formado ou grande demais).
 // Responde uma mensagem simples, sem mostrar detalhes internos do servidor.
@@ -43,7 +52,13 @@ app.use((erro, req, res, next) => {
   res.status(status).json({ mensagem: status >= 500 ? "Erro inesperado no servidor." : "Requisição inválida." });
 });
 
-await iniciarBanco(); //Conecta no banco e cria as tabelas antes de aceitar requisições
+//Conecta no banco e cria as tabelas antes de aceitar requisições.
+//Se o banco não responder, o servidor para (a mensagem curta já saiu no log, sem senha).
+try {
+  await iniciarBanco();
+} catch {
+  process.exit(1);
+}
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
