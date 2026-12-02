@@ -29,3 +29,16 @@ export function exigirLogin(req, res, next) {
     }
     next();
 }
+
+// Bloqueia a rota para quem não é administrador.
+// Sem login -> 401 (precisa entrar). Logado mas não admin -> 403 (proibido).
+// Use sempre depois de lerUsuario.
+export function exigirAdmin(req, res, next) {
+    if (!req.usuario) {
+        return res.status(401).json({ mensagem: "Você precisa entrar na sua conta." });
+    }
+    if (!authConfig.adminEmails.includes(req.usuario.email.toLowerCase())) {
+        return res.status(403).json({ mensagem: "Apenas administradores podem fazer isso." });
+    }
+    next();
+}

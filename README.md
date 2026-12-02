@@ -25,7 +25,7 @@ npm start                # http://localhost:3000
 |---|---|---|---|
 | GET | `/universidades` (`?busca=`) | não | lista universidades |
 | GET | `/universidades/:id` | não | uma universidade |
-| POST / PUT / DELETE | `/universidades[/:id]` | sim | cria, edita, apaga |
+| POST / PUT / DELETE | `/universidades[/:id]` | admin (`ADMIN_EMAILS`) | cria, edita, apaga (401 sem login, 403 se não for admin) |
 | POST | `/api/auth/cadastro` | não | `{ nome, email, senha, perfil? }` cria conta e entra |
 | POST | `/api/auth/login` | não | `{ email, senha }` |
 | POST | `/api/auth/logout` | não | apaga o cookie da sessão |
@@ -34,7 +34,7 @@ npm start                # http://localhost:3000
 
 ## Segurança do login
 - Senha com bcrypt (custo 12); só o hash vai para o banco e ele nunca sai na API.
-- Sessão: JWT (validade 7 dias) em cookie `httpOnly`, `SameSite=Lax`, `Secure` em produção. Segredo em `JWT_SECRET`.
+- Sessão: JWT (validade 7 dias) em cookie `httpOnly`, `SameSite=Lax`, `Secure` em produção. Segredo em `JWT_SECRET` (em produção o servidor recusa segredo vazio, curto ou de exemplo).
 - Validação de nome, e-mail e senha (8 a 72 caracteres).
 - 5 senhas erradas (mesmo e-mail + IP) bloqueiam o login por 15 minutos; limite extra por IP e de 10 cadastros/hora por IP.
 - Mesma mensagem para "e-mail não existe" e "senha errada" (e mesmo tempo de resposta).

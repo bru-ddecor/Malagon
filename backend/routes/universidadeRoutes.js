@@ -6,7 +6,7 @@ import {
     atualizarUniversidade,
     apagarUniversidade
 } from "../controllers/universidadeController.js";
-import { lerUsuario, exigirLogin } from "../middleware/autenticacao.js";
+import { lerUsuario, exigirAdmin } from "../middleware/autenticacao.js";
 
 const router = express.Router();
 
@@ -14,10 +14,10 @@ const router = express.Router();
 router.get("/", listarUniversidades);
 router.get("/:id", buscarUniversidade);
 
-// Criar, editar e apagar exigem estar logado (segurança: visitante não altera o banco).
-router.post("/", lerUsuario, exigirLogin, criarUniversidade);
-router.put("/:id", lerUsuario, exigirLogin, atualizarUniversidade);
-router.delete("/:id", lerUsuario, exigirLogin, apagarUniversidade);
+// Criar, editar e apagar: só administradores (e-mails da lista ADMIN_EMAILS no .env).
+router.post("/", lerUsuario, exigirAdmin, criarUniversidade);
+router.put("/:id", lerUsuario, exigirAdmin, atualizarUniversidade);
+router.delete("/:id", lerUsuario, exigirAdmin, apagarUniversidade);
 
 export default router;
 
