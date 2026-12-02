@@ -12,6 +12,7 @@ import jwt from "jsonwebtoken";
 import { authConfig } from "../config/auth.js";
 import { Usuario } from "../models/index.js";
 import { registrarFalha, limparFalhas } from "../middleware/limiteLogin.js";
+import { ehAdmin } from "../middleware/autenticacao.js";
 
 const PERFIS = ["graduacao", "pos", "idioma", "pesquisa"];
 const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -125,5 +126,6 @@ export function sair(req, res) {
 // Responde 200 nos dois casos para não gerar erro no console do navegador do visitante.
 export function quemSouEu(req, res) {
     if (!req.usuario) return res.json({ logado: false, usuario: null });
-    res.json({ logado: true, usuario: dadosPublicos(req.usuario) });
+    // "admin" ajuda o dono a conferir se o e-mail dele está em ADMIN_EMAILS.
+    res.json({ logado: true, usuario: { ...dadosPublicos(req.usuario), admin: ehAdmin(req.usuario) } });
 }
