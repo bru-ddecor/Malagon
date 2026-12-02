@@ -11,6 +11,10 @@ export const iaConfig = {
     //  - logado no plano grátis: contado pela conta do usuário
     limiteVisitantePorDia: Number(process.env.IA_LIMITE_VISITANTE) || 3,
     limiteGratisPorDia: Number(process.env.IA_LIMITE_GRATIS) || 10,
+    // Freio de custo: total de perguntas por dia somando TODOS os usuários do site.
+    // Protege a conta da API de um gasto inesperado (ex.: muitos acessos ou abuso).
+    // Admins não entram nessa conta (para a demonstração não travar).
+    limiteGlobalPorDia: Number(process.env.IA_LIMITE_GLOBAL_DIA) || 300,
     // Segurança e custo: limites do que o usuário pode enviar.
     maxMensagensHistorico: 10,
     maxCaracteresMensagem: 1000,

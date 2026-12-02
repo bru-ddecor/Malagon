@@ -1,13 +1,17 @@
 import { iaConfig } from "../config/ia.js";
+import { ehAdmin } from "./autenticacao.js";
 
 // Limite de perguntas por dia para a IA (Etapa 4).
 //  - Visitante (sem login): contado pelo IP. Limite: IA_LIMITE_VISITANTE (padrão 3).
 //  - Logado no plano grátis: contado pelo id da conta. Limite: IA_LIMITE_GRATIS (padrão 10).
 //    Assim trocar de rede ou de navegador não "zera" o limite de quem tem conta.
-//  - Premium: sem limite.
+//  - Premium e administradores (ADMIN_EMAILS): sem limite.
+//  - Limite GLOBAL: soma de todos os usuários no dia (IA_LIMITE_GLOBAL_DIA, padrão 300).
+//    Quando chega nele, ninguém pergunta mais naquele dia (exceto admin).
 // Precisa rodar DEPOIS do middleware lerUsuario (que preenche req.usuario).
 // Obs.: fica na memória; reiniciar o servidor zera a contagem.
 const usos = new Map(); // chave -> { dia, total }
+const usoGlobal = { dia: "", total: 0 }; // contador de todo o site
 
 function hoje() {
     return new Date().toISOString().slice(0, 10);
@@ -21,7 +25,7 @@ function identificar(req) {
 
 function limiteDoPlano(req) {
     if (!req.usuario) return iaConfig.limiteVisitantePorDia;
-    if (req.usuario.plano === "premium") return Infinity;
+    if (req.usuario.plano === "premium" || ehAdmin(req.usuario)) return Infinity;
     return iaConfig.limiteGratisPorDia;
 }
 
@@ -46,7 +50,18 @@ export function limiteDiario(req, res, next) {
         return res.status(429).json({ mensagem: mensagemLimite(req, limite), restantes: 0 });
     }
 
+    // Limite global do site (admin não conta, para poder demonstrar sempre).
+    const contaNoGlobal = !ehAdmin(req.usuario);
+    if (usoGlobal.dia !== hoje()) { usoGlobal.dia = hoje(); usoGlobal.total = 0; }
+    if (contaNoGlobal && usoGlobal.total >= iaConfig.limiteGlobalPorDia) {
+        return res.status(429).json({
+            mensagem: "A IA do Malagon atingiu o limite de uso de hoje. Ela volta amanhã! Enquanto isso, as telas Financeiro e Visto continuam funcionando normalmente."
+        });
+    }
+
     uso.total += 1; // reserva a pergunta já; devolve se a IA falhar
+    if (contaNoGlobal) usoGlobal.total += 1;
+    req.iaContouGlobal = contaNoGlobal;
     req.iaUso = uso;
     req.iaLimite = limite;
     next();
@@ -55,6 +70,7 @@ export function limiteDiario(req, res, next) {
 // Chamado quando a IA dá erro: a pergunta não é descontada.
 export function devolverPergunta(req) {
     if (req.iaUso && req.iaUso.total > 0) req.iaUso.total -= 1;
+    if (req.iaContouGlobal && usoGlobal.total > 0) usoGlobal.total -= 1;
 }
 
 // Quantas perguntas ainda restam hoje (null = ilimitado).

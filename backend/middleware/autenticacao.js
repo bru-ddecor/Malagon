@@ -37,8 +37,13 @@ export function exigirAdmin(req, res, next) {
     if (!req.usuario) {
         return res.status(401).json({ mensagem: "Você precisa entrar na sua conta." });
     }
-    if (!authConfig.adminEmails.includes(req.usuario.email.toLowerCase())) {
+    if (!ehAdmin(req.usuario)) {
         return res.status(403).json({ mensagem: "Apenas administradores podem fazer isso." });
     }
     next();
+}
+
+// Diz se o usuário é administrador (e-mail na lista ADMIN_EMAILS do .env).
+export function ehAdmin(usuario) {
+    return Boolean(usuario) && authConfig.adminEmails.includes(usuario.email.toLowerCase());
 }

@@ -12,7 +12,8 @@ npm start                # http://localhost:3000
 ## IA
 - Rota: `POST /api/chat` (backend/routes/chatRoutes.js)
 - Prompt e limites: backend/config/ia.js
-- Limite por dia: visitante 3 (por IP), logado grátis 10 (por conta), premium sem limite (`IA_LIMITE_VISITANTE`, `IA_LIMITE_GRATIS`)
+- Limite por dia: visitante 3 (por IP), logado grátis 10 (por conta), premium e admin sem limite (`IA_LIMITE_VISITANTE`, `IA_LIMITE_GRATIS`)
+- Limite global: 300 perguntas/dia somando o site todo (`IA_LIMITE_GLOBAL_DIA`), para proteger o custo da API; admin não conta
 - A IA recebe os dados do próprio site (backend/dados/, cópia de visto.js e financeiro.js) e cita o órgão oficial. Depois de mudar os dados das telas, rode `npm run conferir-dados`.
 - Botão "útil / não útil": `POST /api/feedback` (grava em FeedbackIA; só aceita respostas assinadas pelo servidor)
 - A chave fica só no servidor (.env, nunca no GitHub).
@@ -32,7 +33,7 @@ npm start                # http://localhost:3000
 | POST | `/api/auth/login` | não | `{ email, senha }` |
 | POST | `/api/auth/logout` | não | apaga o cookie da sessão |
 | GET | `/api/auth/eu` | não | `{ logado, usuario }` |
-| POST | `/api/chat` | não | IA (visitante 3/dia, grátis 10/dia, premium ilimitado) |
+| POST | `/api/chat` | não | IA (visitante 3/dia, grátis 10/dia, premium/admin ilimitado, teto global/dia) |
 | POST | `/api/feedback` | não | `{ pergunta, resposta, util, token }` avalia uma resposta da IA |
 
 ## Segurança do login
