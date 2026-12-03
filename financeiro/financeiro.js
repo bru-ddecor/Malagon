@@ -220,10 +220,10 @@ async function buscarCambio() {
     const simbolos = Object.keys(CAMBIO_FALLBACK).filter(m => m !== 'EUR').join(',');
 
     try {
-        const resp = await fetch(`https://api.frankfurter.app/latest?from=EUR&to=${simbolos}`);
-        if (!resp.ok) throw new Error('Resposta inválida da API');
-
-        const dados = await resp.json();
+        // [ajuste] Mesma busca da tela Início (shared/cotacao.js): endereço novo da Frankfurter
+        // (api.frankfurter.dev/v1) e o antigo como reserva; o motivo de falha vai para o console.
+        const dados = await window.buscarCotacaoDoDia(simbolos.split(','));
+        if (!dados) throw new Error('Nenhum endereço da Frankfurter respondeu');
         if (!dados.rates || !dados.rates.BRL) throw new Error('Cotações ausentes');
 
         cambio = { EUR: 1, ...dados.rates };
@@ -231,12 +231,15 @@ async function buscarCambio() {
 
         const data = new Date(dados.date + 'T12:00:00');
         cambioValor.textContent = `1 EUR = ${cambio.BRL.toFixed(2)} BRL`;
-        cambioData.textContent  = 'referência de ' + data.toLocaleDateString('pt-BR');
+        cambioData.textContent  = 'cotação do dia ' + data.toLocaleDateString('pt-BR') + ' · BCE via Frankfurter';
+        cambioValor.closest('.cambio-box').classList.remove('cambio-estimada'); // [ajuste] cotação real
     } catch (e) {
         cambio = { ...CAMBIO_FALLBACK };
         cambioAoVivo = false;
         cambioValor.textContent = `1 EUR = ${cambio.BRL.toFixed(2)} BRL`;
-        cambioData.textContent  = 'cotação estimada — API indisponível';
+        // [ajuste] Aviso em destaque: o valor é FIXO (de referência), não é a cotação de hoje
+        cambioData.textContent  = '⚠ Cotação estimada, valor fixo de referência; API indisponível';
+        cambioValor.closest('.cambio-box').classList.add('cambio-estimada');
     }
 }
 
