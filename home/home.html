@@ -22,10 +22,10 @@
         <div class="hero-content">
           <span class="tag-badge">IA + Intercâmbio</span>
           <h1>Planeje seu <span>Intercâmbio</span> com Inteligência</h1>
-          <p>Simule custos, organize vistos e encontre sua rota acadêmica em qualquer lugar do mundo com total segurança e precisão.</p>
+          <p>Simule custos, organize vistos e encontre sua rota acadêmica com dados de fontes oficiais e citadas.</p>
           
           <div class="botoes">
-            <a href="../login/login.html" class="btn-primary">Começar Simulação</a>
+            <a href="../financeiro/financeiro.html" class="btn-primary">Começar Simulação</a>
             <button class="btn-secondary" id="btnVerMais">Saiba Mais ↓</button>
           </div>
         </div>
@@ -96,7 +96,7 @@
     <!-- CALCULADORA INTERATIVA -->
     <section class="cta">
       <div class="cta-text">
-        <h2>Simulador de Custos em Tempo Real</h2>
+        <h2>Simulador de custos</h2>
         <p>Mova os seletores para simular seu orçamento mensal e planejar sua rotina no exterior.</p>
         <button onclick="window.location.href='../login/login.html'">Inscreva-se Gratuitamente →</button>
       </div>
@@ -113,6 +113,8 @@
           <div class="calc-total">
             <small>Estimativa Total</small>
             <div class="amount" id="total-estimado">~ € 1.105,00 / mês</div>
+            <!-- Os valores iniciais dos seletores são só exemplos, sem fonte: deixamos isso claro -->
+            <p class="calc-aviso">Valores de exemplo, não são cotações. Para estimativas por país, use o <a href="../financeiro/financeiro.html">Simulador</a>.</p>
           </div>
 
           <div class="calc-item">
@@ -165,12 +167,12 @@
 
         <details class="faq-item">
           <summary>Como funciona a comprovação financeira do visto?</summary>
-          <p>Cada país possui um índice mínimo exigido por mês de permanência. Nossa plataforma calcula automaticamente o valor exato necessário para o destino escolhido.</p>
+          <p>Muitos países exigem comprovar um valor mínimo por mês de permanência. Nossa plataforma estima esse valor para o destino escolhido, com a fonte da referência; confirme sempre no consulado.</p>
         </details>
 
         <details class="faq-item">
           <summary>Estudantes internacionais podem trabalhar no exterior?</summary>
-          <p>A maioria dos países (como Espanha, Alemanha, Canadá e Austrália) permite que estudantes trabalhem a tempo parcial (geralmente até 20 ou 30 horas semanais).</p>
+          <p>As regras de trabalho para estudantes variam por país; confirme no site oficial de imigração do destino.</p>
         </details>
       </div>
     </section>
@@ -180,13 +182,13 @@
       <div class="footer-content">
         <div class="left">
           <h3>Malagon</h3>
-          <p>© 2026 Malagon Platform. Todos os direitos reservados.</p>
+          <p>© 2026 Malagon. Todos os direitos reservados.</p>
         </div>
         <div class="right">
-          <a href="#">Privacidade</a>
-          <a href="#">Termos</a>
-          <a href="#">API Docs</a>
-          <a href="#" class="status">System Status: Online</a>
+          <a href="../legal/privacidade.html">Privacidade</a>
+          <a href="../legal/termos.html">Termos</a>
+          <!-- Indicador verdadeiro: consulta GET /saude (preenchido pelo resumo.js) -->
+          <span class="status status-verificando" id="statusSistema" aria-live="polite">● Verificando sistema…</span>
         </div>
       </div>
     </footer>

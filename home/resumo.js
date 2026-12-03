@@ -3,6 +3,7 @@
 // 1) Conversor de moedas (cotação do dia do Banco Central Europeu, via API Frankfurter;
 //    a busca fica em shared/cotacao.js, a mesma usada pela tela Financeiro)
 // 2) Números reais do site (GET /api/resumo): quantos destinos e quantos itens do visto
+// 3) Status do sistema no rodapé (GET /saude)
 // Regra: se uma fonte falhar, mostramos que está indisponível. Nunca um número inventado.
 // =============================================
 (function () {
@@ -142,6 +143,28 @@
         }
     }
 
+    // ---------------------------------------------
+    // 3) STATUS DO SISTEMA NO RODAPÉ (GET /saude)
+    // Verde "Online" só se o servidor E o banco responderem ok; senão cinza "Indisponível".
+    // ---------------------------------------------
+    async function verificarStatus() {
+        const selo = el('statusSistema');
+        if (!selo) return;
+        let online = false;
+        try {
+            const resp = await fetch('/saude', { cache: 'no-store' });
+            const dados = await resp.json();
+            online = resp.ok && dados && dados.status === 'ok';
+            if (!online) console.warn('[Status] /saude respondeu HTTP ' + resp.status + ' (banco: ' + (dados && dados.banco) + ')');
+        } catch (erro) {
+            console.warn('[Status] /saude não respondeu: ' + (erro && erro.message));
+        }
+        selo.classList.remove('status-verificando');
+        selo.classList.toggle('status-off', !online);
+        selo.textContent = online ? '● Status do sistema: Online' : '● Status do sistema: Indisponível';
+    }
+
     iniciarConversor();
     carregarResumo();
+    verificarStatus();
 })();
