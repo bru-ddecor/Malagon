@@ -372,7 +372,6 @@ body {
    ============================================= */
 #container-universidades.cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .uni-card { display: flex; flex-direction: column; }
-.uni-card[hidden] { display: none; }   /* cartões guardados para o "Ver mais" */
 
 /* Foto com altura fixa; por baixo, o degradê com as iniciais (aparece se não houver foto) */
 .uni-foto {
@@ -397,11 +396,12 @@ body {
 .uni-btn:hover { background: var(--primary-orange-hover); }
 .uni-btn-sec { border: 1px solid var(--border-color); color: var(--text-main); }
 .uni-btn-sec:hover { border-color: var(--primary-orange); }
-.uni-credito { margin: 12px 0 0 !important; font-size: 0.7rem !important; color: var(--text-muted) !important; }
+.uni-credito { margin: 0 !important; padding: 6px 24px 0; font-size: 0.7rem !important; color: var(--text-muted) !important; } /* logo abaixo da foto */
 .uni-credito a { color: var(--text-muted); }
 .uni-vazio { color: var(--text-secondary); }
 .uni-ver-mais {
-  display: block; margin: 24px auto 0; padding: 10px 20px; border-radius: 10px; cursor: pointer;
+  display: block; width: fit-content; text-decoration: none; /* agora é um link para a página Universidades */
+  margin: 24px auto 0; padding: 10px 20px; border-radius: 10px; cursor: pointer;
   background: transparent; border: 1px solid var(--primary-orange); color: var(--primary-orange);
   font-family: inherit; font-weight: 600;
 }

@@ -56,11 +56,12 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // 4. UNIVERSIDADES EM DESTAQUE
-  // Dados em home/universidadesDestaque.js; foto pela Wikipédia (home/fotoWikipedia.js).
+  // Dados em home/universidadesDestaque.js. Foto: a local (pasta img/) quando existe;
+  // sem foto local, a Wikipédia (home/fotoWikipedia.js) fica como reserva.
   // Cartão: foto, nome, "Cidade, País", descrição, custos (só com fonte) e botões.
   // Campo que faltar simplesmente não aparece (nunca "undefined").
   const containerUniversidades = document.getElementById("container-universidades");
-  const QUANTOS_VISIVEIS = 6; // o resto aparece no botão "Ver mais"
+  const QUANTIDADE_NA_INICIO = 3; // só as 3 primeiras do arquivo aparecem; as outras ficam guardadas
 
   // Cria um elemento com classe e texto (textContent não interpreta HTML: mais seguro)
   function criar(tag, classe, texto) {
@@ -101,25 +102,47 @@ document.addEventListener("DOMContentLoaded", () => {
     return linha;
   }
 
-  // Coloca a foto da Wikipédia por cima do fundo com iniciais (se houver foto)
-  async function carregarFoto(item, caixaFoto, conteudo) {
-    if (!window.buscarFotoWikipedia || !item.wikipedia) return;
-    const foto = await window.buscarFotoWikipedia(item.wikipedia);
-    if (!foto) return; // sem foto: fica o degradê com as iniciais
+  // Coloca a foto por cima do fundo com iniciais. Se a imagem falhar, ela some e as iniciais aparecem.
+  function colocarImagem(item, caixaFoto, src, criarCredito) {
     const img = document.createElement("img");
-    img.src = foto.src;
+    img.src = src;
     img.alt = item.nome;
     img.loading = "lazy";
     img.width = 400;   // tamanho fixo: a página não "pula" quando a foto chega
     img.height = 160;
     img.onerror = () => img.remove(); // imagem quebrada: volta a mostrar as iniciais
-    img.onload = () => {
+    img.onload = () => caixaFoto.after(criarCredito()); // crédito logo abaixo da foto
+    caixaFoto.appendChild(img);
+  }
+
+  async function carregarFoto(item, caixaFoto) {
+    // 1) Foto local (pasta img/): NÃO chama a Wikipédia
+    if (item.foto) {
+      colocarImagem(item, caixaFoto, item.foto, () => {
+        const credito = criar("p", "uni-credito");
+        const fonte = linkSeguro(item.fotoFonte);
+        if (item.fotoAutor && fonte) {
+          credito.appendChild(document.createTextNode("Foto: "));
+          credito.appendChild(linkNovaAba(item.fotoAutor, fonte));
+        } else if (item.fotoAutor) {
+          credito.textContent = "Foto: " + item.fotoAutor;
+        } else {
+          credito.textContent = "Foto: ver fonte"; // crédito ainda não informado: não inventamos autor
+        }
+        return credito;
+      });
+      return;
+    }
+    // 2) Reserva: foto da Wikipédia (só para quem não tem foto local)
+    if (!window.buscarFotoWikipedia || !item.wikipedia) return;
+    const foto = await window.buscarFotoWikipedia(item.wikipedia);
+    if (!foto) return; // sem foto: fica o degradê com as iniciais
+    colocarImagem(item, caixaFoto, foto.src, () => {
       // Crédito: a licença varia por imagem; o link leva ao artigo, onde a imagem tem autor e licença
       const credito = criar("p", "uni-credito", "Foto: ");
       credito.appendChild(linkNovaAba("Wikimedia Commons", foto.pagina));
-      conteudo.appendChild(credito);
-    };
-    caixaFoto.appendChild(img);
+      return credito;
+    });
   }
 
   function criarCartao(item) {
@@ -146,7 +169,7 @@ document.addEventListener("DOMContentLoaded", () => {
     conteudo.appendChild(acoes);
 
     card.appendChild(conteudo);
-    carregarFoto(item, caixaFoto, conteudo);
+    carregarFoto(item, caixaFoto);
     return card;
   }
 
@@ -159,22 +182,13 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const cartoes = lista.map(criarCartao);
-    cartoes.forEach((card, i) => {
-      if (i >= QUANTOS_VISIVEIS) card.hidden = true;
-      containerUniversidades.appendChild(card);
-    });
+    // Só as primeiras (QUANTIDADE_NA_INICIO); as outras ficam no arquivo, sem aparecer
+    lista.slice(0, QUANTIDADE_NA_INICIO).forEach((item) => containerUniversidades.appendChild(criarCartao(item)));
 
-    // Botão "Ver mais": só aparece se houver cartões escondidos
-    if (cartoes.length > QUANTOS_VISIVEIS) {
-      const botao = criar("button", "uni-ver-mais", "Ver mais universidades");
-      botao.type = "button";
-      botao.addEventListener("click", () => {
-        cartoes.forEach((card) => { card.hidden = false; });
-        botao.remove();
-      });
-      containerUniversidades.after(botao);
-    }
+    // "Ver mais universidades →" leva para a página Universidades (na mesma aba)
+    const verMais = criar("a", "uni-ver-mais", "Ver mais universidades →");
+    verMais.href = "../academico/academico.html";
+    containerUniversidades.after(verMais);
   }
 
   renderizarUniversidades(window.UNIVERSIDADES_DESTAQUE);
