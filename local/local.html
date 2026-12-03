@@ -19,7 +19,7 @@
       <!-- CABECALHO -->
       <div class="page-header">
         <div class="header-left">
-          <p class="route">ROUTE PROTOCOL</p>
+          <p class="route">ROTA DO INTERCÂMBIO</p>
           <h1>Configurações Locais</h1>
           <p>Informe seu país de origem e onde deseja ir para começar a simular.</p>
         </div>
@@ -70,7 +70,7 @@
         <div class="col-right">
 
           <div class="section-card stat-card">
-            <span class="section-title">ESTIMATED DISTANCE</span>
+            <span class="section-title">DISTÂNCIA EM LINHA RETA</span>
             <p class="stat-valor"><span id="distance">0</span> Km</p>
             <div class="prog-bar-wrap">
               <div class="prog-bar" id="distanceBar"></div>
@@ -78,23 +78,10 @@
           </div>
 
           <div class="section-card stat-card">
-            <span class="section-title">TRAVEL TIME</span>
+            <span class="section-title">TEMPO DE VOO ESTIMADO</span>
             <p class="stat-valor" id="travelTime">--</p>
-          </div>
-
-          <div class="section-card">
-            <div class="indice-header">
-              <span class="section-title">STATUS DA ROTA</span>
-              <span class="indice-tag">● Sincronizado</span>
-            </div>
-            <p class="indice-sub">Atualizado em tempo real conforme a seleção</p>
-            <div class="barras">
-              <div class="barra" style="height:30%; background:#ff7a00;"></div>
-              <div class="barra" style="height:55%; background:#ff7a00;"></div>
-              <div class="barra" style="height:40%; background:#ff7a00;"></div>
-              <div class="barra" style="height:70%; background:#ff7a00;"></div>
-              <div class="barra" style="height:50%; background:#ff7a00;"></div>
-            </div>
+            <!-- A conta (local.js) usa 850 km/h em linha reta: é uma suposição, então avisamos -->
+            <p class="indice-sub">Estimativa simples: 850 km/h em linha reta, sem escalas.</p>
           </div>
 
         </div>

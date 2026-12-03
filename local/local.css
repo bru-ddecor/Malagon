@@ -301,44 +301,12 @@ select option:hover {
     transition: width 0.6s ease;
 }
 
-.indice-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-}
-
-.indice-tag {
-    font-size: 10px;
-    font-weight: 600;
-    color: #4caf50;
-    background: rgba(76,175,80,0.1);
-    border: 1px solid rgba(76,175,80,0.2);
-    padding: 3px 10px;
-    border-radius: 20px;
-}
-
 .indice-sub {
     font-size: 11px;
     color: var(--color-muted);
     margin-bottom: 18px;
 }
 
-.barras {
-    display: flex;
-    align-items: flex-end;
-    gap: 6px;
-    height: 60px;
-}
-
-.barra {
-    flex: 1;
-    border-radius: 4px 4px 0 0;
-    opacity: 0.85;
-    transition: opacity 0.2s;
-}
-
-.barra:hover { opacity: 1; }
 
 /* ====================== MAPA ====================== */
 .map-card {
