@@ -30,37 +30,36 @@
           </div>
         </div>
 
-        <!-- DASHBOARD WIDGETS -->
+        <!-- CARTÕES DE RESUMO: só números reais, preenchidos pelo resumo.js -->
+        <!-- (Euro: API Frankfurter; países e itens: contados dos dados das telas via /api/resumo) -->
         <div class="hero-dashboard">
           <div class="dash-card">
             <div class="card-topo">
-              <span class="icone orange">📊</span>
-              <small>MONTHLY AVG</small>
+              <span class="icone orange">💶</span>
+              <small>EURO HOJE</small>
             </div>
-            <div class="valor-stat">€ 850,00</div>
-            <p class="desc-stat">Média estimada para o seu destino.</p>
+            <div class="valor-stat" id="resumoEuro">Carregando…</div>
+            <p class="desc-stat" id="resumoEuroDesc">Cotação de 1 euro em reais.</p>
             <div class="line orange"></div>
           </div>
 
           <div class="dash-card">
             <div class="card-topo">
-              <span class="icone purple">🎯</span>
-              <small>TARGET</small>
+              <span class="icone purple">🌍</span>
+              <small>PAÍSES NO SIMULADOR</small>
             </div>
-            <div class="valor-stat">€ 3.500,00</div>
-            <p class="desc-stat">Reserva para visto acadêmico.</p>
+            <div class="valor-stat" id="resumoPaises">Carregando…</div>
+            <p class="desc-stat">Destinos com custo de vida na tela Financeiro.</p>
             <div class="line purple"></div>
           </div>
 
           <div class="dash-card">
             <div class="card-topo">
-              <span class="icone green">🚀</span>
-              <small>MATCHING IA</small>
+              <span class="icone green">🛂</span>
+              <small>ITENS NO CHECKLIST DE VISTO</small>
             </div>
-            <div class="valor-stat">95.8%</div>
-            <div class="status-area">
-              <span class="status">Alta Compatibilidade</span>
-            </div>
+            <div class="valor-stat" id="resumoItens">Carregando…</div>
+            <p class="desc-stat" id="resumoItensDesc">Documentos e etapas da tela Visto.</p>
             <div class="line green"></div>
           </div>
         </div>
@@ -206,5 +205,6 @@
     <script src="../shared/navbar.js"></script>
     <script src="../shared/chat.js"></script>
     <script src="home.js"></script>
+    <script src="resumo.js"></script>
   </body>
 </html>

@@ -1,11 +1,12 @@
 (function () {
 
   const pages = [
-    { href: '../home/home.html',             label: 'Home' },
+    { href: '../home/home.html',             label: 'Início' },
     { href: '../financeiro/financeiro.html', label: 'Financeiro' },
     { href: '../academico/academico.html',   label: 'Acadêmico' },
     { href: '../visto/visto.html',           label: 'Visto' },
     { href: '../local/local.html',           label: 'Localização' },
+    { href: '../planos/planos.html',         label: 'Planos' },
     { href: '../login/login.html',           label: 'Login', classe: 'login' }
   ];
 
