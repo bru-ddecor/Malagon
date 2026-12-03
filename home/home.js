@@ -55,62 +55,91 @@ document.addEventListener("DOMContentLoaded", () => {
     if (slider) slider.addEventListener("input", atualizarCalculadora);
   });
 
-  // 4. RENDERIZAÇÃO DE UNIVERSIDADES INTERNACIONAIS DE TECNOLOGIA
+  // 4. UNIVERSIDADES EM DESTAQUE
+  // Os dados ficam em home/universidadesDestaque.js (com fonte e data de cada valor).
+  // Antes os cartões vinham de /universidades, que não tem descrição, custo nem taxa:
+  // por isso aparecia "undefined". Agora todo campo que faltar vira "A consultar".
   const containerUniversidades = document.getElementById("container-universidades");
 
-  const dadosPadrao = [
-    {
-      nome: "Universidade de Málaga (Espanha)",
-      descricao: "Polo de inovação europeu em engenharia, computação e inteligência artificial.",
-      imagem: "../img/fundo5.jpg",
-      tag: "QS Ranking: #39",
-      metrica1Rotulo: "Custo / Ano",
-      metrica1Valor: "€ 5.550",
-      metrica2Rotulo: "Empregabilidade",
-      metrica2Valor: "94%"
-    },
-    {
-      nome: "ETH Zürich (Suíça)",
-      descricao: "Uma das principais universidades de tecnologia e engenharia do mundo.",
-      imagem: "../img/fundo6.jpg",
-      tag: "Top #7 Global",
-      metrica1Rotulo: "Custo / Ano",
-      metrica1Valor: "CHF 1.500",
-      metrica2Rotulo: "Empregabilidade",
-      metrica2Valor: "98%"
+  // Texto seguro: se o campo não existir, mostra "A consultar"
+  const ouAConsultar = (valor) => (valor === undefined || valor === null || valor === "" ? "A consultar" : String(valor));
+
+  // Cria um elemento com classe e texto (textContent não interpreta HTML: mais seguro)
+  function criar(tag, classe, texto) {
+    const elemento = document.createElement(tag);
+    if (classe) elemento.className = classe;
+    if (texto !== undefined) elemento.textContent = texto;
+    return elemento;
+  }
+
+  // Só aceita links https (evita link perigoso como "javascript:")
+  const linkSeguro = (url) => (typeof url === "string" && url.startsWith("https://") ? url : null);
+
+  // Uma métrica (Custo ou Taxa): valor com ano letivo, ou "Consulte o site oficial" com o link
+  function criarMetrica(rotulo, dado, linkReserva) {
+    const caixa = criar("div");
+    caixa.appendChild(criar("span", null, rotulo));
+    const info = dado || {};
+    if (info.valor) {
+      caixa.appendChild(criar("strong", null, info.valor));
+      caixa.appendChild(criar("small", "uni-ano", "Ano letivo " + ouAConsultar(info.anoLetivo)));
+    } else {
+      const link = linkSeguro(info.fonte) || linkSeguro(linkReserva);
+      if (link) {
+        const a = criar("a", "uni-consultar", "Consulte o site oficial");
+        a.href = link;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        caixa.appendChild(a);
+      } else {
+        caixa.appendChild(criar("strong", null, "A consultar"));
+      }
     }
-  ];
+    return caixa;
+  }
 
   function renderizarUniversidades(lista) {
     if (!containerUniversidades) return;
     containerUniversidades.innerHTML = "";
 
+    if (!Array.isArray(lista) || lista.length === 0) {
+      containerUniversidades.appendChild(criar("p", "uni-vazio", "Nenhuma universidade em destaque no momento."));
+      return;
+    }
+
     lista.forEach((item) => {
-      const cardHTML = `
-        <div class="card">
-          <div class="img-wrapper">
-            <img src="${item.imagem || '../img/fundo5.jpg'}" alt="${item.nome}" />
-            <span class="badge-ranking">${item.tag || 'Internacional'}</span>
-          </div>
-          <div class="card-content">
-            <h3>${item.nome}</h3>
-            <p>${item.descricao}</p>
-            <div class="card-metrics">
-              <div><span>${item.metrica1Rotulo || 'Custo'}</span><strong>${item.metrica1Valor || item.custo}</strong></div>
-              <div><span>${item.metrica2Rotulo || 'Taxa'}</span><strong>${item.metrica2Valor || item.empregabilidade}</strong></div>
-            </div>
-          </div>
-        </div>
-      `;
-      containerUniversidades.innerHTML += cardHTML;
+      const card = criar("div", "card uni-card");
+
+      // Topo sem foto (não usamos fotos da internet): país e cidade
+      const topo = criar("div", "uni-topo");
+      topo.appendChild(criar("span", "badge-ranking", ouAConsultar(item.pais)));
+      topo.appendChild(criar("span", "uni-cidade", ouAConsultar(item.cidade)));
+      card.appendChild(topo);
+
+      const conteudo = criar("div", "card-content");
+      conteudo.appendChild(criar("h3", null, ouAConsultar(item.nome)));
+      conteudo.appendChild(criar("p", null, ouAConsultar(item.descricao)));
+
+      const metricas = criar("div", "card-metrics");
+      metricas.appendChild(criarMetrica("Custo (propina anual, estudante internacional)", item.custo, item.linkOficial));
+      metricas.appendChild(criarMetrica("Taxa de candidatura", item.taxa, item.linkOficial));
+      conteudo.appendChild(metricas);
+
+      const rodape = criar("p", "uni-aviso", "Valores de referência, confirme no site oficial. ");
+      const oficial = linkSeguro(item.linkOficial);
+      if (oficial) {
+        const a = criar("a", null, "Site oficial ↗");
+        a.href = oficial;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        rodape.appendChild(a);
+      }
+      conteudo.appendChild(rodape);
+
+      card.appendChild(conteudo);
+      containerUniversidades.appendChild(card);
     });
   }
 
-  fetch("/universidades")
-    .then((res) => {
-      if (!res.ok) throw new Error("Servidor offline");
-      return res.json();
-    })
-    .then((dados) => renderizarUniversidades(dados))
-    .catch(() => renderizarUniversidades(dadosPadrao));
+  renderizarUniversidades(window.UNIVERSIDADES_DESTAQUE);
 });

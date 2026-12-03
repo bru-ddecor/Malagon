@@ -27,10 +27,11 @@ async function buscarCidades(termo) {
 
     try {
         const resposta = await fetch(url);
+        if (!resposta.ok) throw new Error("Nominatim respondeu HTTP " + resposta.status);
         return await resposta.json();
     } catch (erro) {
         console.error("Erro ao buscar cidades:", erro);
-        return [];
+        return null; // null = a busca falhou (diferente de "nenhuma cidade encontrada")
     }
 }
 
@@ -51,6 +52,16 @@ function debounce(func, atraso) {
 // =========================
 function mostrarSugestoes(lista, listaElemento, input, tipo) {
     listaElemento.innerHTML = "";
+
+    // A busca falhou (sem internet ou serviço do OpenStreetMap fora do ar)
+    if (lista === null) {
+        const item = document.createElement("li");
+        item.className = "vazio";
+        item.textContent = "Busca de cidades indisponível agora. Tente de novo em instantes.";
+        listaElemento.appendChild(item);
+        listaElemento.classList.add("ativo");
+        return;
+    }
 
     if (lista.length === 0) {
         const item = document.createElement("li");
@@ -135,14 +146,8 @@ function trocarLocais() {
 // =========================
 const map = L.map('map').setView([20, 0], 2);
 
-L.tileLayer(
-    'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    { attribution: '&copy; OpenStreetMap & CartoDB' }
-).addTo(map);
-
-let markerOrigem;
-let markerDestino;
-let linha;
+// Mapa base do OpenStreetMap (o Carto passou a exigir chave). Detalhes em mapaRota.js.
+window.mapaRota.adicionarMapaBase(map);
 
 // =========================
 // DISTÂNCIA (fórmula de Haversine)
@@ -181,24 +186,13 @@ function calcularTempoViagem(distanciaKm) {
 function atualizarMapa() {
     if (!origemCoord || !destinoCoord) return;
 
-    if (markerOrigem) map.removeLayer(markerOrigem);
-    if (markerDestino) map.removeLayer(markerDestino);
-    if (linha) map.removeLayer(linha);
-
-    markerOrigem = L.marker(origemCoord).addTo(map);
-    markerDestino = L.marker(destinoCoord).addTo(map);
-
-    linha = L.polyline(
-        [origemCoord, destinoCoord],
-        { color: "#ff7a00", weight: 4 }
-    ).addTo(map);
-
-    map.fitBounds(linha.getBounds(), { padding: [50, 50] });
-
     const km = calcularDistancia(
         origemCoord[0], origemCoord[1],
         destinoCoord[0], destinoCoord[1]
     );
+
+    // Marcadores com nome, arco tracejado, distância e zoom para caber tudo (mapaRota.js)
+    window.mapaRota.desenhar(map, origemCoord, destinoCoord, origemInput.value, destinoInput.value, km);
 
     document.getElementById("distance").textContent = km.toLocaleString("pt-BR");
     document.getElementById("travelTime").textContent = calcularTempoViagem(km);
@@ -218,3 +212,6 @@ document.querySelector(".confirmar").addEventListener("click", atualizarMapa);
 // INICIAR
 // =========================
 window.onload = atualizarMapa;
+
+// Recalcula o tamanho do mapa ao trocar o tema, voltar à aba ou redimensionar (evita mapa cinza)
+window.mapaRota.vigiarTamanho(map);
