@@ -1,46 +1,89 @@
 // =============================================================
 // UNIVERSIDADES EM DESTAQUE NA TELA INÍCIO
-// Arquivo ÚNICO para o grupo atualizar. Regras:
-//  - Todo valor precisa de FONTE (link oficial) e da data em que foi conferido (verificadoEm).
-//  - Sem certeza do valor? Deixe valor: null. A tela mostra "Consulte o site oficial".
-//  - Campo que faltar aparece como "A consultar" (nunca "undefined").
+// Arquivo ÚNICO para o grupo atualizar.
 //
-// custo = propina (mensalidade anual) para ESTUDANTE INTERNACIONAL de licenciatura (graduação)
-// taxa  = taxa de inscrição/candidatura
-// Exemplo de valor preenchido:
-//   custo: { valor: "€ 0.000 / ano", anoLetivo: "2026/2027", fonte: "https://link-oficial", verificadoEm: "AAAA-MM-DD" }
+// Regra da escolha: UMA universidade por país, só países que existem no simulador
+// (backend/dados/custosDados.js). São universidades conhecidas em computação,
+// engenharia e TI — isso é uma ESCOLHA do projeto, não um ranking oficial.
+// Por isso a tela NÃO diz "mais procuradas" nem "melhores".
 //
-// Por que estas 3: Portugal é um destino muito citado por estudantes brasileiros
-// (sugestão do dono do projeto, com base em reportagem do DN Brasil sobre Coimbra).
-// Valores ainda NÃO preenchidos: as páginas oficiais não puderam ser abertas
-// no ambiente de desenvolvimento em 03/12/2026. Preencher conferindo no site oficial.
+// Campos:
+//  nome, sigla (usada quando não há foto), cidade, pais, codigoPais (o mesmo do simulador),
+//  descricao (curta, SEM números), siteOficial (https),
+//  wikipedia = título do artigo na Wikipédia em inglês (de lá vem a foto, pelo navegador),
+//  custo / taxa (OPCIONAIS): só preencha com fonte. Exemplo:
+//    custo: { valor: "€ 0.000 / ano", anoLetivo: "2026/2027", fonte: "https://link-oficial", verificadoEm: "AAAA-MM-DD" }
+//  Sem valor com fonte, o cartão mostra só "Custos e taxas: consulte o site oficial".
 // =============================================================
 window.UNIVERSIDADES_DESTAQUE = [
     {
         nome: "Universidade de Coimbra",
+        sigla: "UC",
         cidade: "Coimbra",
         pais: "Portugal",
-        descricao: "Universidade pública e histórica no centro de Portugal, com cursos em todas as grandes áreas.",
-        linkOficial: "https://www.uc.pt",
-        custo: { valor: null, anoLetivo: null, fonte: "https://www.uc.pt", verificadoEm: null },
-        taxa:  { valor: null, anoLetivo: null, fonte: "https://www.uc.pt", verificadoEm: null }
+        codigoPais: "PT",
+        descricao: "Universidade pública e histórica no centro de Portugal, com cursos em várias áreas, incluindo engenharia informática.",
+        siteOficial: "https://www.uc.pt",
+        wikipedia: "University of Coimbra"
     },
     {
-        nome: "Universidade de Lisboa",
-        cidade: "Lisboa",
-        pais: "Portugal",
-        descricao: "Universidade pública na capital do país, formada por várias faculdades e institutos.",
-        linkOficial: "https://www.ulisboa.pt",
-        custo: { valor: null, anoLetivo: null, fonte: "https://www.ulisboa.pt", verificadoEm: null },
-        taxa:  { valor: null, anoLetivo: null, fonte: "https://www.ulisboa.pt", verificadoEm: null }
+        nome: "Universidad de Málaga",
+        sigla: "UMA",
+        cidade: "Málaga",
+        pais: "Espanha",
+        codigoPais: "ES",
+        descricao: "Universidade pública no sul da Espanha, com escolas de engenharia e informática. Málaga é a cidade-base do simulador do Malagon.",
+        siteOficial: "https://www.uma.es",
+        wikipedia: "University of Málaga"
     },
     {
-        nome: "Universidade do Porto",
-        cidade: "Porto",
-        pais: "Portugal",
-        descricao: "Universidade pública no norte de Portugal, com faculdades de engenharia, ciências, saúde e humanas.",
-        linkOficial: "https://www.up.pt",
-        custo: { valor: null, anoLetivo: null, fonte: "https://www.up.pt", verificadoEm: null },
-        taxa:  { valor: null, anoLetivo: null, fonte: "https://www.up.pt", verificadoEm: null }
+        nome: "Technische Universität München",
+        sigla: "TUM",
+        cidade: "Munique",
+        pais: "Alemanha",
+        codigoPais: "DE",
+        descricao: "Universidade técnica pública, conhecida por engenharia, informática e ciências naturais.",
+        siteOficial: "https://www.tum.de",
+        wikipedia: "Technical University of Munich"
+    },
+    {
+        nome: "Delft University of Technology",
+        sigla: "TU Delft",
+        cidade: "Delft",
+        pais: "Países Baixos",
+        codigoPais: "NL",
+        descricao: "Universidade técnica pública, conhecida por engenharia, arquitetura e ciência da computação.",
+        siteOficial: "https://www.tudelft.nl",
+        wikipedia: "Delft University of Technology"
+    },
+    {
+        nome: "University of Edinburgh",
+        sigla: "UoE",
+        cidade: "Edimburgo",
+        pais: "Reino Unido",
+        codigoPais: "GB",
+        descricao: "Universidade pública na capital da Escócia, conhecida pela pesquisa em informática e inteligência artificial.",
+        siteOficial: "https://www.ed.ac.uk",
+        wikipedia: "University of Edinburgh"
+    },
+    {
+        nome: "University of Waterloo",
+        sigla: "UW",
+        cidade: "Waterloo",
+        pais: "Canadá",
+        codigoPais: "CA",
+        descricao: "Universidade pública em Ontário, conhecida por engenharia, computação e pelos estágios cooperativos (co-op) integrados ao curso.",
+        siteOficial: "https://uwaterloo.ca",
+        wikipedia: "University of Waterloo"
+    },
+    {
+        nome: "Massachusetts Institute of Technology (MIT)",
+        sigla: "MIT",
+        cidade: "Cambridge",
+        pais: "Estados Unidos",
+        codigoPais: "US",
+        descricao: "Instituição privada de pesquisa, referência em engenharia, computação e ciências.",
+        siteOficial: "https://www.mit.edu",
+        wikipedia: "Massachusetts Institute of Technology"
     }
 ];
