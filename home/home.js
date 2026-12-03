@@ -56,46 +56,98 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // 4. UNIVERSIDADES EM DESTAQUE
-  // Os dados ficam em home/universidadesDestaque.js (com fonte e data de cada valor).
-  // Antes os cartões vinham de /universidades, que não tem descrição, custo nem taxa:
-  // por isso aparecia "undefined". Agora todo campo que faltar vira "A consultar".
+  // Dados em home/universidadesDestaque.js; foto pela Wikipédia (home/fotoWikipedia.js).
+  // Cartão: foto, nome, "Cidade, País", descrição, custos (só com fonte) e botões.
+  // Campo que faltar simplesmente não aparece (nunca "undefined").
   const containerUniversidades = document.getElementById("container-universidades");
-
-  // Texto seguro: se o campo não existir, mostra "A consultar"
-  const ouAConsultar = (valor) => (valor === undefined || valor === null || valor === "" ? "A consultar" : String(valor));
+  const QUANTOS_VISIVEIS = 6; // o resto aparece no botão "Ver mais"
 
   // Cria um elemento com classe e texto (textContent não interpreta HTML: mais seguro)
   function criar(tag, classe, texto) {
     const elemento = document.createElement(tag);
     if (classe) elemento.className = classe;
-    if (texto !== undefined) elemento.textContent = texto;
+    if (texto !== undefined && texto !== null) elemento.textContent = texto;
     return elemento;
   }
 
   // Só aceita links https (evita link perigoso como "javascript:")
   const linkSeguro = (url) => (typeof url === "string" && url.startsWith("https://") ? url : null);
 
-  // Uma métrica (Custo ou Taxa): valor com ano letivo, ou "Consulte o site oficial" com o link
-  function criarMetrica(rotulo, dado, linkReserva) {
-    const caixa = criar("div");
-    caixa.appendChild(criar("span", null, rotulo));
-    const info = dado || {};
-    if (info.valor) {
-      caixa.appendChild(criar("strong", null, info.valor));
-      caixa.appendChild(criar("small", "uni-ano", "Ano letivo " + ouAConsultar(info.anoLetivo)));
-    } else {
-      const link = linkSeguro(info.fonte) || linkSeguro(linkReserva);
-      if (link) {
-        const a = criar("a", "uni-consultar", "Consulte o site oficial");
-        a.href = link;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        caixa.appendChild(a);
-      } else {
-        caixa.appendChild(criar("strong", null, "A consultar"));
-      }
-    }
-    return caixa;
+  // Link que abre em nova aba sem dar acesso à nossa página (noopener noreferrer)
+  function linkNovaAba(texto, url, classe) {
+    const a = criar("a", classe, texto);
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    return a;
+  }
+
+  // Iniciais para o fundo quando não há foto (ex.: "UC", "TUM")
+  function iniciais(item) {
+    if (item.sigla) return item.sigla;
+    return String(item.nome || "?").split(/\s+/).filter((p) => /^[A-ZÀ-Ý]/.test(p)).map((p) => p[0]).join("").slice(0, 4);
+  }
+
+  // Linha de custos: valor + ano letivo + fonte, só se TUDO tiver fonte; senão, o aviso simples
+  function criarLinhaCustos(item) {
+    const comFonte = [["Custo", item.custo], ["Taxa", item.taxa]].filter(([, d]) => d && d.valor && linkSeguro(d.fonte));
+    if (comFonte.length === 0) return criar("p", "uni-custos", "Custos e taxas: consulte o site oficial");
+    const linha = criar("p", "uni-custos");
+    comFonte.forEach(([rotulo, d], i) => {
+      if (i > 0) linha.appendChild(document.createTextNode(" · "));
+      linha.appendChild(document.createTextNode(rotulo + ": " + d.valor + (d.anoLetivo ? " (" + d.anoLetivo + ")" : "") + " "));
+      linha.appendChild(linkNovaAba("fonte", d.fonte, "uni-fonte"));
+    });
+    return linha;
+  }
+
+  // Coloca a foto da Wikipédia por cima do fundo com iniciais (se houver foto)
+  async function carregarFoto(item, caixaFoto, conteudo) {
+    if (!window.buscarFotoWikipedia || !item.wikipedia) return;
+    const foto = await window.buscarFotoWikipedia(item.wikipedia);
+    if (!foto) return; // sem foto: fica o degradê com as iniciais
+    const img = document.createElement("img");
+    img.src = foto.src;
+    img.alt = item.nome;
+    img.loading = "lazy";
+    img.width = 400;   // tamanho fixo: a página não "pula" quando a foto chega
+    img.height = 160;
+    img.onerror = () => img.remove(); // imagem quebrada: volta a mostrar as iniciais
+    img.onload = () => {
+      // Crédito: a licença varia por imagem; o link leva ao artigo, onde a imagem tem autor e licença
+      const credito = criar("p", "uni-credito", "Foto: ");
+      credito.appendChild(linkNovaAba("Wikimedia Commons", foto.pagina));
+      conteudo.appendChild(credito);
+    };
+    caixaFoto.appendChild(img);
+  }
+
+  function criarCartao(item) {
+    const card = criar("div", "card uni-card");
+
+    const caixaFoto = criar("div", "uni-foto");
+    caixaFoto.appendChild(criar("span", "uni-iniciais", iniciais(item)));
+    card.appendChild(caixaFoto);
+
+    const conteudo = criar("div", "card-content");
+    if (item.nome) conteudo.appendChild(criar("h3", null, item.nome));
+    const local = [item.cidade, item.pais].filter(Boolean).join(", ");
+    if (local) conteudo.appendChild(criar("p", "uni-local", local));
+    if (item.descricao) conteudo.appendChild(criar("p", "uni-descricao", item.descricao));
+    conteudo.appendChild(criarLinhaCustos(item));
+
+    const acoes = criar("div", "uni-acoes");
+    const site = linkSeguro(item.siteOficial);
+    if (site) acoes.appendChild(linkNovaAba("Site oficial ↗", site, "uni-btn"));
+    // O Financeiro ainda não abre com o país escolhido pelo link: leva só para a página
+    const custoVida = criar("a", "uni-btn-sec", "Ver custo de vida");
+    custoVida.href = "../financeiro/financeiro.html";
+    acoes.appendChild(custoVida);
+    conteudo.appendChild(acoes);
+
+    card.appendChild(conteudo);
+    carregarFoto(item, caixaFoto, conteudo);
+    return card;
   }
 
   function renderizarUniversidades(lista) {
@@ -107,38 +159,22 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    lista.forEach((item) => {
-      const card = criar("div", "card uni-card");
-
-      // Topo sem foto (não usamos fotos da internet): país e cidade
-      const topo = criar("div", "uni-topo");
-      topo.appendChild(criar("span", "badge-ranking", ouAConsultar(item.pais)));
-      topo.appendChild(criar("span", "uni-cidade", ouAConsultar(item.cidade)));
-      card.appendChild(topo);
-
-      const conteudo = criar("div", "card-content");
-      conteudo.appendChild(criar("h3", null, ouAConsultar(item.nome)));
-      conteudo.appendChild(criar("p", null, ouAConsultar(item.descricao)));
-
-      const metricas = criar("div", "card-metrics");
-      metricas.appendChild(criarMetrica("Custo (propina anual, estudante internacional)", item.custo, item.linkOficial));
-      metricas.appendChild(criarMetrica("Taxa de candidatura", item.taxa, item.linkOficial));
-      conteudo.appendChild(metricas);
-
-      const rodape = criar("p", "uni-aviso", "Valores de referência, confirme no site oficial. ");
-      const oficial = linkSeguro(item.linkOficial);
-      if (oficial) {
-        const a = criar("a", null, "Site oficial ↗");
-        a.href = oficial;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        rodape.appendChild(a);
-      }
-      conteudo.appendChild(rodape);
-
-      card.appendChild(conteudo);
+    const cartoes = lista.map(criarCartao);
+    cartoes.forEach((card, i) => {
+      if (i >= QUANTOS_VISIVEIS) card.hidden = true;
       containerUniversidades.appendChild(card);
     });
+
+    // Botão "Ver mais": só aparece se houver cartões escondidos
+    if (cartoes.length > QUANTOS_VISIVEIS) {
+      const botao = criar("button", "uni-ver-mais", "Ver mais universidades");
+      botao.type = "button";
+      botao.addEventListener("click", () => {
+        cartoes.forEach((card) => { card.hidden = false; });
+        botao.remove();
+      });
+      containerUniversidades.after(botao);
+    }
   }
 
   renderizarUniversidades(window.UNIVERSIDADES_DESTAQUE);
