@@ -274,8 +274,10 @@ Resposta: `{ total: 3, interessados: [ { email, usuarioId, criadoEm }, ... ] }` 
 Faça na ordem, de preferência numa janela anônima. Marque cada item:
 
 - [ ] **Saúde:** `/saude` mostra `"status":"ok"` e `"banco":"ok"`.
-- [ ] **Telas:** abra Início, Login, Financeiro, Acadêmico, Visto e Localização. Todas carregam; o cadeado do navegador aparece (HTTPS).
-- [ ] **Cartões do Início:** aparecem *Euro hoje* (valor em R$ com a data), *Países no simulador* e *Itens no checklist de visto*, tudo em português. Se a cotação estiver fora do ar, aparece *"Indisponível agora"* (nunca um número inventado).
+- [ ] **Telas:** abra Início, Login, Financeiro, Universidades, Visto e Localização. Todas carregam; o cadeado do navegador aparece (HTTPS).
+- [ ] **Cartões do Início:** o *Conversor de moedas* mostra `€ 1,00 = R$ ...` e "Cotação do dia dd/mm/aaaa · Banco Central Europeu via Frankfurter". Digite `100,50` e troque as moedas (botão ⇄). Se aparecer *"Cotação indisponível agora"*, abra o console (F12): as linhas `[Conversor] ...` dizem o motivo (HTTP xxx ou erro de rede). Os cartões *Planejamento financeiro* e *Documentação do visto* mostram o número de destinos e de itens, e o aviso *"Análise de documentos enviados por você: em breve"*.
+- [ ] **Universidades em destaque (Início):** Coimbra, Lisboa e Porto, sem nenhum `undefined`. Os valores ficam em `home/universidadesDestaque.js` (preencher com fonte e data).
+- [ ] **Mapa (Localização):** aparece o mapa do OpenStreetMap (sem a marca "API KEY REQUIRED"), com "© OpenStreetMap contributors" no canto, rótulos *Origem · ...* e *Destino · ...*, linha tracejada e "≈ X km em linha reta". Troque o tema: o mapa escurece e não fica cinza.
 - [ ] **Cores do Financeiro:** com orçamento alto, os cartões ficam verdes com ✓; com orçamento baixo, vermelhos com ✕ (*Orçamento insuficiente*). Confira nos temas claro e escuro.
 - [ ] **Cadastro:** em Login → *Cadastrar-se Agora*, crie uma conta de teste. Você deve ir para a tela Início e ver **Sair** no menu.
 - [ ] **Logout:** clique em **Sair**. O menu volta a mostrar **Login**.
@@ -285,7 +287,7 @@ Faça na ordem, de preferência numa janela anônima. Marque cada item:
 - [ ] **Outras sessões encerradas:** entre na mesma conta em dois navegadores (ou um normal e um anônimo). Troque a senha em um deles; no outro, recarregue a página: ele deve voltar a mostrar **Login**.
 - [ ] **Senha errada:** saia e erre a senha 6 vezes. Na 6ª deve aparecer *"Muitas tentativas de login..."*.
 - [ ] **Chat sem chave:** abra *Pergunte à IA* e envie uma pergunta. Deve aparecer a mensagem *"A IA ainda não está configurada no servidor."* numa caixinha, sem tela de erro nem travamento.
-- [ ] **Universidades:** abra `https://SEU-SITE.onrender.com/universidades`. Deve aparecer uma lista em texto (JSON) com a Universidade de Málaga. A tela **Acadêmico** usa outra fonte (lista Hipo) e deve buscar normalmente.
+- [ ] **Universidades:** abra `https://SEU-SITE.onrender.com/universidades`. Deve aparecer uma lista em texto (JSON) com a Universidade de Málaga. A tela **Universidades** (pasta `academico`) usa outra fonte (lista Hipo) e deve buscar normalmente: escolha Portugal e clique em *Aplicar Filtros*.
 - [ ] **Premium:** com a conta admin, ative o Premium da conta de teste (trecho acima) e confira em `/api/auth/eu` (logado com a conta de teste) que `"plano":"premium"`.
 - [ ] **Banco guarda os dados (Supabase):** crie uma conta de teste e anote o e-mail. Depois **force um reinício**: na página do serviço **malagon**, use a opção *Restart service* (se não achar, *Manual Deploy* → *Deploy latest commit* também reinicia) (ou espere uns 20 minutos sem acessar para o site dormir). Quando voltar, entre com a mesma conta: **ela tem que continuar existindo**. Se a conta sumiu, o site está usando SQLite: confira nos *Logs* se aparece `Banco conectado: PostgreSQL (Supabase)` e se a variável `DATABASE_URL` existe.
 - [ ] **Feedback (rota no ar):** no console, rode `fetch("/api/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(r=>r.json()).then(console.log)`. Deve responder *"Envie pergunta, resposta e util (true ou false)."* (a rota está viva e validando).

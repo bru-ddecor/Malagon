@@ -30,36 +30,54 @@
           </div>
         </div>
 
-        <!-- CARTÕES DE RESUMO: só números reais, preenchidos pelo resumo.js -->
-        <!-- (Euro: API Frankfurter; países e itens: contados dos dados das telas via /api/resumo) -->
+        <!-- CARTÕES DO TOPO: só o que o site faz de verdade (preenchidos pelo resumo.js) -->
         <div class="hero-dashboard">
-          <div class="dash-card">
+          <!-- a) Conversor de moedas: cotação do dia do Banco Central Europeu (via Frankfurter) -->
+          <div class="dash-card conversor">
             <div class="card-topo">
-              <span class="icone orange">💶</span>
-              <small>EURO HOJE</small>
+              <span class="icone orange">💱</span>
+              <small>CONVERSOR DE MOEDAS</small>
             </div>
-            <div class="valor-stat" id="resumoEuro">Carregando…</div>
-            <p class="desc-stat" id="resumoEuroDesc">Cotação de 1 euro em reais.</p>
+            <div class="conv-linha">
+              <input type="text" id="convValor" inputmode="decimal" value="1" maxlength="20" autocomplete="off" aria-label="Valor a converter" disabled>
+              <select id="convDe" aria-label="Converter de" disabled></select>
+              <button type="button" id="convInverter" class="conv-inverter" aria-label="Inverter as moedas" title="Inverter" disabled>⇄</button>
+              <select id="convPara" aria-label="Converter para" disabled></select>
+            </div>
+            <div class="valor-stat conv-resultado" id="convResultado" aria-live="polite">Carregando cotação…</div>
+            <p class="desc-stat" id="convInfo">Cotação do dia · Banco Central Europeu via Frankfurter</p>
             <div class="line orange"></div>
           </div>
 
+          <!-- b) Planejamento financeiro -->
           <div class="dash-card">
             <div class="card-topo">
-              <span class="icone purple">🌍</span>
-              <small>PAÍSES NO SIMULADOR</small>
+              <span class="icone purple">📊</span>
+              <small>PLANEJAMENTO FINANCEIRO</small>
             </div>
-            <div class="valor-stat" id="resumoPaises">Carregando…</div>
-            <p class="desc-stat">Destinos com custo de vida na tela Financeiro.</p>
+            <p class="dash-titulo" id="resumoFinanceiro">Simulador de custo de vida por destino</p>
+            <ul class="dash-lista">
+              <li>Viabilidade do orçamento</li>
+              <li>Câmbio</li>
+              <li>Relatório em PDF</li>
+            </ul>
+            <a class="dash-btn" href="../financeiro/financeiro.html">Abrir simulador →</a>
             <div class="line purple"></div>
           </div>
 
+          <!-- c) Documentação do visto (a análise de arquivos ainda NÃO existe) -->
           <div class="dash-card">
             <div class="card-topo">
               <span class="icone green">🛂</span>
-              <small>ITENS NO CHECKLIST DE VISTO</small>
+              <small>DOCUMENTAÇÃO DO VISTO</small>
             </div>
-            <div class="valor-stat" id="resumoItens">Carregando…</div>
-            <p class="desc-stat" id="resumoItensDesc">Documentos e etapas da tela Visto.</p>
+            <p class="dash-titulo">Checklist de documentos do visto por país</p>
+            <ul class="dash-lista">
+              <li id="resumoItens">Itens comuns a todos os destinos e itens de cada país</li>
+              <li>IA que tira dúvidas sobre os documentos</li>
+            </ul>
+            <p class="dash-embreve"><span class="selo-embreve">Em breve</span> Análise de documentos enviados por você: em breve</p>
+            <a class="dash-btn" href="../visto/visto.html">Abrir checklist →</a>
             <div class="line green"></div>
           </div>
         </div>
@@ -70,7 +88,7 @@
     <section class="universidades">
       <div class="section-header">
         <h2>Destinos e Universidades Globais</h2>
-        <p>Instituições reconhecidas e polos de inovação para estudantes de tecnologia no mundo todo.</p>
+        <p>Universidades públicas de Portugal, destino muito procurado por estudantes brasileiros. Valores de referência: confirme sempre no site oficial.</p>
       </div>
 
       <div class="cards" id="container-universidades">
@@ -135,32 +153,6 @@
       </div>
     </section>
 
-    <!-- DEPOIMENTOS -->
-    <section class="depoimentos">
-      <div class="section-header">
-        <h2>Quem usou o Malagon</h2>
-        <p>Depoimentos de estudantes que planejaram a jornada internacional com nossa plataforma.</p>
-      </div>
-
-      <div class="depoimentos-grid">
-        <div class="depoimento-card">
-          <p>"A simulação de custos me ajudou a juntar a quantia exata para o visto de estudos sem surpresas."</p>
-          <div class="user-info">
-            <strong>Lucas Mendes</strong>
-            <small>Engenharia de Software (Espanha)</small>
-          </div>
-        </div>
-
-        <div class="depoimento-card">
-          <p>"O algoritmo de rota acadêmica me conectou com um programa incrível na Suíça."</p>
-          <div class="user-info">
-            <strong>Beatriz Rocha</strong>
-            <small>Ciência de Dados (Suíça)</small>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- FAQ -->
     <section class="faq">
       <div class="section-header">
@@ -204,6 +196,7 @@
 
     <script src="../shared/navbar.js"></script>
     <script src="../shared/chat.js"></script>
+    <script src="universidadesDestaque.js"></script>
     <script src="home.js"></script>
     <script src="resumo.js"></script>
   </body>

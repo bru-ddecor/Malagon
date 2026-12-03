@@ -343,7 +343,7 @@ select option:hover {
 /* ====================== MAPA ====================== */
 .map-card {
     width: 100%;
-    height: 360px;
+    height: 420px;
     background: var(--bg-card);
     border: 1px solid var(--color-border);
     border-radius: 16px;
@@ -379,4 +379,31 @@ select option:hover {
         gap: 16px;
         flex-wrap: wrap;
     }
+}
+
+/* ====================== MAPA: TEMA, RÓTULOS E CELULAR ====================== */
+/* Tema escuro: escurece só os tiles do OpenStreetMap (marcadores e rota continuam com a cor normal) */
+[data-theme="dark"] #map .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}
+
+/* Rótulos "Origem · Cidade", "Destino · Cidade" e a distância */
+.rotulo-mapa {
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 3px 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+.rotulo-origem  { background: #ffffff; color: #111111; border: 2px solid #ff7a00; }
+.rotulo-destino { background: #ff7a00; color: #ffffff; border: 2px solid #ff7a00; }
+.rotulo-distancia { background: #111111; color: #ffffff; border: 1px solid #ff7a00; }
+
+/* Atribuição do OpenStreetMap legível nos dois temas */
+.leaflet-control-attribution { font-size: 11px; }
+
+/* Celular: mapa mais alto */
+@media (max-width: 900px) {
+    .map-card { height: 60vh; min-height: 380px; }
 }

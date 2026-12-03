@@ -3,7 +3,7 @@
   const pages = [
     { href: '../home/home.html',             label: 'Início' },
     { href: '../financeiro/financeiro.html', label: 'Financeiro' },
-    { href: '../academico/academico.html',   label: 'Acadêmico' },
+    { href: '../academico/academico.html',   label: 'Universidades' },
     { href: '../visto/visto.html',           label: 'Visto' },
     { href: '../local/local.html',           label: 'Localização' },
     { href: '../planos/planos.html',         label: 'Planos' },

@@ -195,7 +195,7 @@ body {
 }
 
 /* SEÇÃO UNIVERSIDADES (2 COLUNAS) */
-.universidades, .depoimentos, .faq {
+.universidades, .faq {
   padding: 80px 80px;
   max-width: 1280px;
   margin: 0 auto;
@@ -296,19 +296,6 @@ body {
   cursor: pointer;
 }
 
-/* DEPOIMENTOS */
-.depoimentos-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 25px; }
-.depoimento-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  padding: 30px;
-  border-radius: 18px;
-  backdrop-filter: blur(10px);
-}
-.depoimento-card p { font-style: italic; color: var(--text-secondary); margin-bottom: 20px; font-size: 0.95rem; }
-.user-info strong { display: block; color: var(--text-main); font-size: 0.9rem; }
-.user-info small { color: var(--primary-orange); font-size: 0.8rem; }
-
 /* FAQ */
 .faq-container { display: flex; flex-direction: column; gap: 15px; }
 .faq-item {
@@ -332,6 +319,65 @@ body {
 
 /* RESPONSIVIDADE */
 @media (max-width: 900px) {
-  .hero-container, .cta, .cards, .depoimentos-grid { grid-template-columns: 1fr; }
-  .hero, .universidades, .cta, .depoimentos, .faq, .footer { padding: 60px 24px; }
+  .hero-container, .cta, .cards { grid-template-columns: 1fr; }
+  .hero, .universidades, .cta, .faq, .footer { padding: 60px 24px; }
+}
+
+/* =============================================
+   CARTÕES DO TOPO (conversor, planejamento, visto)
+   ============================================= */
+.conv-linha { display: grid; grid-template-columns: 1fr 1fr auto 1fr; gap: 8px; margin-bottom: 12px; }
+.conv-linha input, .conv-linha select {
+  width: 100%; min-width: 0; padding: 9px 10px; border-radius: 10px;
+  border: 1px solid var(--border-color); background: var(--bg-surface-solid);
+  color: var(--text-main); font-family: inherit; font-size: 0.85rem;
+}
+.conv-linha input:focus, .conv-linha select:focus { outline: 2px solid var(--primary-orange); outline-offset: 1px; }
+.conv-inverter {
+  padding: 0 12px; border-radius: 10px; border: 1px solid var(--border-color);
+  background: var(--bg-surface-solid); color: var(--primary-orange); font-size: 1.1rem; cursor: pointer;
+}
+.conv-linha :disabled { opacity: 0.55; cursor: not-allowed; }
+.conv-resultado { font-size: 1.35rem; word-break: break-word; }
+.conv-resultado.conv-erro { font-size: 1.05rem; color: var(--text-secondary); }
+
+.dash-titulo { font-size: 1.05rem; font-weight: 600; color: var(--text-main); margin-bottom: 8px; }
+.dash-lista { list-style: none; margin-bottom: 12px; }
+.dash-lista li { font-size: 0.85rem; color: var(--text-secondary); padding: 2px 0 2px 18px; position: relative; }
+.dash-lista li::before { content: "✓"; position: absolute; left: 0; color: var(--accent-green); font-weight: 700; }
+.dash-embreve { font-size: 0.85rem; color: var(--text-main); margin-bottom: 12px; }
+.selo-embreve {
+  display: inline-block; margin-right: 6px; padding: 2px 8px; border-radius: 6px;
+  border: 1px dashed var(--primary-orange); color: var(--primary-orange);
+  font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+}
+.dash-btn {
+  display: inline-block; margin-bottom: 14px; padding: 8px 14px; border-radius: 10px;
+  background: var(--primary-orange); color: #fff; font-size: 0.85rem; font-weight: 600; text-decoration: none;
+}
+.dash-btn:hover { background: var(--primary-orange-hover); }
+
+/* =============================================
+   UNIVERSIDADES EM DESTAQUE (3 colunas, sem foto)
+   ============================================= */
+#container-universidades.cards { grid-template-columns: repeat(3, 1fr); }
+.uni-topo {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 18px 24px; border-bottom: 1px solid var(--border-color);
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.18), transparent);
+}
+.uni-topo .badge-ranking { position: static; }
+.uni-cidade { font-size: 0.85rem; color: var(--text-secondary); }
+.uni-card .card-metrics { gap: 16px; }
+.uni-card .card-metrics > div { flex: 1; min-width: 0; }
+.uni-consultar { color: var(--primary-orange); font-size: 0.9rem; font-weight: 600; }
+.uni-ano { display: block; font-size: 0.75rem; color: var(--text-muted); }
+.uni-aviso { margin: 16px 0 0 !important; font-size: 0.8rem !important; color: var(--text-muted) !important; }
+.uni-aviso a { color: var(--primary-orange); }
+.uni-vazio { color: var(--text-secondary); }
+
+@media (max-width: 900px) {
+  #container-universidades.cards { grid-template-columns: 1fr; }
+  .conv-linha { grid-template-columns: 1fr auto 1fr; }
+  .conv-linha input { grid-column: 1 / -1; }
 }

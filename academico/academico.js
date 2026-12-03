@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const url = 'https://cdn.jsdelivr.net/gh/Hipo/university-domains-list@master/world_universities_and_domains.json';
             const response = await fetch(url);
-            if (!response.ok) throw new Error("Erro ao carregar dados da API");
+            if (!response.ok) throw new Error("A lista de universidades respondeu HTTP " + response.status);
 
             const todasUniversidades = await response.json();
             let resultados = todasUniversidades;
@@ -132,8 +132,10 @@ document.addEventListener('DOMContentLoaded', () => {
             renderizarCards(resultados);
 
         } catch (erro) {
-            console.error("Erro na busca de dados:", erro);
-            listaUniversidades.innerHTML = `<p style="color: #ff4d4d;">Não foi possível carregar as universidades no momento.</p>`;
+            // Mostra no console o motivo exato (status HTTP ou erro de rede) para quem for investigar
+            console.error("Erro ao carregar a lista Hipo (jsDelivr):", erro && erro.message);
+            totalUniversidades.textContent = "Lista indisponível";
+            listaUniversidades.innerHTML = `<p style="color: #ff4d4d;">Não foi possível carregar a lista de universidades agora (fonte: base Hipo via jsDelivr). Confira sua internet e tente de novo em alguns instantes.</p>`;
         }
     }
 
@@ -203,8 +205,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (selectArea) selectArea.value = "";
             if (selectNivel) selectNivel.value = "";
             if (selectIdioma) selectIdioma.value = "";
-            listaUniversidades.innerHTML = "";
-            totalUniversidades.textContent = "0 universidades encontradas";
+            listaUniversidades.innerHTML = `<p style="color: var(--color-muted);">Digite o nome de uma universidade ou escolha um país e clique em "Aplicar Filtros".</p>`;
+            totalUniversidades.textContent = "Nenhuma busca feita ainda";
         });
     }
 
