@@ -1,13 +1,13 @@
 (function () {
 
   const pages = [
-    { href: '../home/home.html',             label: 'Home' },
+    { href: '../home/home.html',             label: 'Início' },
     { href: '../financeiro/financeiro.html', label: 'Financeiro' },
-    { href: '../academico/academico.html',   label: 'Acadêmico' },
+    { href: '../academico/academico.html',   label: 'Universidades' },
     { href: '../visto/visto.html',           label: 'Visto' },
     { href: '../local/local.html',           label: 'Localização' },
     { href: '../planos/planos.html',         label: 'Planos' },
-    { href: '../login/login.html',           label: 'Login', classe: 'login' }
+    { href: '../login/login.html',           label: 'Entrar', classe: 'login' }
   ];
 
   function buildNav() {
@@ -73,13 +73,13 @@
     mostrarSessao();
   }
 
-  /* ---- Login: troca "Login" por "Sair" quando há alguém logado ---- */
+  /* ---- Login: troca "Entrar" por "Sair" quando há alguém logado ---- */
 
   async function mostrarSessao() {
     try {
       const resp = await fetch('/api/auth/eu', { credentials: 'same-origin' });
       const dados = await resp.json();
-      if (!dados.logado) return; // visitante: continua mostrando "Login"
+      if (!dados.logado) return; // visitante: continua mostrando "Entrar"
 
       const link = document.querySelector('.nav .links a.login');
       if (!link) return;
@@ -99,7 +99,7 @@
         window.location.reload();
       });
     } catch {
-      /* servidor fora do ar ou página aberta direto do arquivo: mantém "Login" */
+      /* servidor fora do ar ou página aberta direto do arquivo: mantém "Entrar" */
     }
   }
 

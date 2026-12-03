@@ -873,3 +873,82 @@ input[type="range"]:focus-visible {
 @media (max-width: 640px) {
     .comparar-resultado { grid-template-columns: 1fr; }
 }
+
+/* =============================================
+   CORES FORTES DOS CARTÕES DE RESULTADO (verde/laranja/vermelho)
+   As cores ficam em variáveis do tema: escuro (padrão) e claro.
+   O seletor começa por ".resultados-grid" para vencer a regra do tema
+   claro que deixava todos os cartões brancos.
+   ============================================= */
+:root {
+    --res-ok-fundo:     rgba(46, 204, 113, 0.16);
+    --res-ok-borda:     #2ecc71;
+    --res-ok-forte:     #3ddc84;
+    --res-alerta-fundo: rgba(255, 152, 0, 0.16);
+    --res-alerta-borda: #ff9800;
+    --res-alerta-forte: #ffb547;
+    --res-perigo-fundo: rgba(255, 77, 77, 0.16);
+    --res-perigo-borda: #ff4d4d;
+    --res-perigo-forte: #ff6b6b;
+    --res-sub-cor:      #c9c9c9;
+}
+
+[data-theme="light"] {
+    --res-ok-fundo:     #e3f6ea;
+    --res-ok-borda:     #1e9e4f;
+    --res-ok-forte:     #157a3c;
+    --res-alerta-fundo: #fff1dc;
+    --res-alerta-borda: #e07b00;
+    --res-alerta-forte: #a85a00;
+    --res-perigo-fundo: #fde8e8;
+    --res-perigo-borda: #d93636;
+    --res-perigo-forte: #b42318;
+    --res-sub-cor:      #3d3d3d;
+}
+
+.resultados-grid .res-card.ok,
+.resultados-grid .res-card.alerta,
+.resultados-grid .res-card.perigo {
+    border-width: 1px 1px 1px 4px;   /* faixa grossa à esquerda */
+    border-style: solid;
+}
+
+.resultados-grid .res-card.ok     { background: var(--res-ok-fundo);     border-color: var(--res-ok-borda); }
+.resultados-grid .res-card.alerta { background: var(--res-alerta-fundo); border-color: var(--res-alerta-borda); }
+.resultados-grid .res-card.perigo { background: var(--res-perigo-fundo); border-color: var(--res-perigo-borda); }
+
+/* Ícone na cor do cartão (o ✓ e o ✕ do visto já vêm do JavaScript) */
+.resultados-grid .res-card.ok .res-icone     { color: var(--res-ok-forte);     font-weight: 700; }
+.resultados-grid .res-card.alerta .res-icone { color: var(--res-alerta-forte); font-weight: 700; }
+.resultados-grid .res-card.perigo .res-icone { color: var(--res-perigo-forte); font-weight: 700; }
+
+/* Texto de apoio mais escuro/claro para ler bem sobre o fundo colorido */
+.resultados-grid .res-card.ok .res-sub,
+.resultados-grid .res-card.alerta .res-sub,
+.resultados-grid .res-card.perigo .res-sub { color: var(--res-sub-cor); }
+
+/* Ícone que segue a cor do cartão (orçamento e "se o câmbio disparar"):
+   ✓ só quando viável, ! quando apertado, ✕ quando falta dinheiro. */
+.res-icone-estado { min-width: 18px; text-align: center; }
+.res-card.ok .res-icone-estado::before     { content: "✓"; }
+.res-card.alerta .res-icone-estado::before { content: "!"; }
+.res-card.perigo .res-icone-estado::before { content: "✕"; }
+
+/* =============================================
+   CÂMBIO ESTIMADO (API fora do ar): aviso em destaque
+   Aparece quando a tela usa as cotações fixas de reserva (CAMBIO_FALLBACK).
+   ============================================= */
+.page-header .cambio-box.cambio-estimada {
+    border: 2px solid #ff9800;
+    background: rgba(255, 152, 0, 0.16);
+}
+.page-header .cambio-box.cambio-estimada .cambio-sub {
+    color: #ffb547;
+    font-weight: 700;
+    font-size: 12px;
+}
+[data-theme="light"] .page-header .cambio-box.cambio-estimada {
+    border-color: #e07b00;
+    background: #fff1dc;
+}
+[data-theme="light"] .page-header .cambio-box.cambio-estimada .cambio-sub { color: #a85a00; }

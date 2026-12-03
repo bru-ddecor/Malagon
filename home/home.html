@@ -22,44 +22,58 @@
         <div class="hero-content">
           <span class="tag-badge">IA + Intercâmbio</span>
           <h1>Planeje seu <span>Intercâmbio</span> com Inteligência</h1>
-          <p>Simule custos, organize vistos e encontre sua rota acadêmica em qualquer lugar do mundo com total segurança e precisão.</p>
+          <p>Simule custos, organize vistos e encontre sua rota acadêmica com dados de fontes oficiais e citadas.</p>
           
           <div class="botoes">
-            <a href="../login/login.html" class="btn-primary">Começar Simulação</a>
+            <a href="../financeiro/financeiro.html" class="btn-primary">Começar Simulação</a>
             <button class="btn-secondary" id="btnVerMais">Saiba Mais ↓</button>
           </div>
         </div>
 
-        <!-- DASHBOARD WIDGETS -->
+        <!-- CARTÕES DO TOPO: só o que o site faz de verdade (preenchidos pelo resumo.js) -->
         <div class="hero-dashboard">
-          <div class="dash-card">
+          <!-- a) Conversor de moedas: cotação do dia do Banco Central Europeu (via Frankfurter) -->
+          <div class="dash-card conversor">
             <div class="card-topo">
-              <span class="icone orange">📊</span>
-              <small>MONTHLY AVG</small>
+              <span class="icone orange">💱</span>
+              <small>CONVERSOR DE MOEDAS</small>
             </div>
-            <div class="valor-stat">€ 850,00</div>
-            <p class="desc-stat">Média estimada para o seu destino.</p>
+            <div class="conv-linha">
+              <input type="text" id="convValor" inputmode="decimal" value="1" maxlength="20" autocomplete="off" aria-label="Valor a converter" disabled>
+              <select id="convDe" aria-label="Converter de" disabled></select>
+              <button type="button" id="convInverter" class="conv-inverter" aria-label="Inverter as moedas" title="Inverter" disabled>⇄</button>
+              <select id="convPara" aria-label="Converter para" disabled></select>
+            </div>
+            <div class="valor-stat conv-resultado" id="convResultado" aria-live="polite">Carregando cotação…</div>
+            <p class="desc-stat" id="convInfo">Cotação do dia · Banco Central Europeu via Frankfurter</p>
             <div class="line orange"></div>
           </div>
 
-          <div class="dash-card">
-            <div class="card-topo">
-              <span class="icone purple">🎯</span>
-              <small>TARGET</small>
+          <!-- b) Planejamento financeiro (enxuto: título, uma linha e botão) -->
+          <div class="dash-card dash-compacto">
+            <div class="dash-cabeca">
+              <span class="icone purple">📊</span>
+              <p class="dash-titulo">Simulador de custo de vida</p>
             </div>
-            <div class="valor-stat">€ 3.500,00</div>
-            <p class="desc-stat">Reserva para visto acadêmico.</p>
+            <div class="dash-corpo">
+              <p class="dash-linha" id="resumoFinanceiro">Custo por destino, câmbio e relatório em PDF</p>
+              <a class="dash-btn" href="../financeiro/financeiro.html">Abrir simulador →</a>
+            </div>
             <div class="line purple"></div>
           </div>
 
-          <div class="dash-card">
-            <div class="card-topo">
-              <span class="icone green">🚀</span>
-              <small>MATCHING IA</small>
+          <!-- c) Documentos do visto (a análise de arquivos ainda NÃO existe) -->
+          <div class="dash-card dash-compacto">
+            <div class="dash-cabeca">
+              <span class="icone green">🛂</span>
+              <p class="dash-titulo">Documentos do visto</p>
             </div>
-            <div class="valor-stat">95.8%</div>
-            <div class="status-area">
-              <span class="status">Alta Compatibilidade</span>
+            <div class="dash-corpo">
+              <div>
+                <p class="dash-linha">Checklist por país + IA para tirar dúvidas</p>
+                <p class="dash-embreve"><span class="selo-embreve">Em breve</span> · análise de documentos enviados por você</p>
+              </div>
+              <a class="dash-btn" href="../visto/visto.html">Abrir checklist →</a>
             </div>
             <div class="line green"></div>
           </div>
@@ -71,7 +85,7 @@
     <section class="universidades">
       <div class="section-header">
         <h2>Destinos e Universidades Globais</h2>
-        <p>Instituições reconhecidas e polos de inovação para estudantes de tecnologia no mundo todo.</p>
+        <p>Universidades conhecidas em destinos que o Malagon cobre.</p>
       </div>
 
       <div class="cards" id="container-universidades">
@@ -82,7 +96,7 @@
     <!-- CALCULADORA INTERATIVA -->
     <section class="cta">
       <div class="cta-text">
-        <h2>Simulador de Custos em Tempo Real</h2>
+        <h2>Simulador de custos</h2>
         <p>Mova os seletores para simular seu orçamento mensal e planejar sua rotina no exterior.</p>
         <button onclick="window.location.href='../login/login.html'">Inscreva-se Gratuitamente →</button>
       </div>
@@ -99,6 +113,8 @@
           <div class="calc-total">
             <small>Estimativa Total</small>
             <div class="amount" id="total-estimado">~ € 1.105,00 / mês</div>
+            <!-- Os valores iniciais dos seletores são só exemplos, sem fonte: deixamos isso claro -->
+            <p class="calc-aviso">Valores de exemplo, não são cotações. Para estimativas por país, use o <a href="../financeiro/financeiro.html">Simulador</a>.</p>
           </div>
 
           <div class="calc-item">
@@ -136,32 +152,6 @@
       </div>
     </section>
 
-    <!-- DEPOIMENTOS -->
-    <section class="depoimentos">
-      <div class="section-header">
-        <h2>Quem usou o Malagon</h2>
-        <p>Depoimentos de estudantes que planejaram a jornada internacional com nossa plataforma.</p>
-      </div>
-
-      <div class="depoimentos-grid">
-        <div class="depoimento-card">
-          <p>"A simulação de custos me ajudou a juntar a quantia exata para o visto de estudos sem surpresas."</p>
-          <div class="user-info">
-            <strong>Lucas Mendes</strong>
-            <small>Engenharia de Software (Espanha)</small>
-          </div>
-        </div>
-
-        <div class="depoimento-card">
-          <p>"O algoritmo de rota acadêmica me conectou com um programa incrível na Suíça."</p>
-          <div class="user-info">
-            <strong>Beatriz Rocha</strong>
-            <small>Ciência de Dados (Suíça)</small>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- FAQ -->
     <section class="faq">
       <div class="section-header">
@@ -177,12 +167,12 @@
 
         <details class="faq-item">
           <summary>Como funciona a comprovação financeira do visto?</summary>
-          <p>Cada país possui um índice mínimo exigido por mês de permanência. Nossa plataforma calcula automaticamente o valor exato necessário para o destino escolhido.</p>
+          <p>Muitos países exigem comprovar um valor mínimo por mês de permanência. Nossa plataforma estima esse valor para o destino escolhido, com a fonte da referência; confirme sempre no consulado.</p>
         </details>
 
         <details class="faq-item">
           <summary>Estudantes internacionais podem trabalhar no exterior?</summary>
-          <p>A maioria dos países (como Espanha, Alemanha, Canadá e Austrália) permite que estudantes trabalhem a tempo parcial (geralmente até 20 ou 30 horas semanais).</p>
+          <p>As regras de trabalho para estudantes variam por país; confirme no site oficial de imigração do destino.</p>
         </details>
       </div>
     </section>
@@ -192,19 +182,23 @@
       <div class="footer-content">
         <div class="left">
           <h3>Malagon</h3>
-          <p>© 2026 Malagon Platform. Todos os direitos reservados.</p>
+          <p>© 2026 Malagon. Todos os direitos reservados.</p>
         </div>
         <div class="right">
-          <a href="#">Privacidade</a>
-          <a href="#">Termos</a>
-          <a href="#">API Docs</a>
-          <a href="#" class="status">System Status: Online</a>
+          <a href="../legal/privacidade.html">Privacidade</a>
+          <a href="../legal/termos.html">Termos</a>
+          <!-- Indicador verdadeiro: consulta GET /saude (preenchido pelo resumo.js) -->
+          <span class="status status-verificando" id="statusSistema" aria-live="polite">● Verificando sistema…</span>
         </div>
       </div>
     </footer>
 
     <script src="../shared/navbar.js"></script>
     <script src="../shared/chat.js"></script>
+    <script src="universidadesDestaque.js"></script>
+    <script src="fotoWikipedia.js"></script>
     <script src="home.js"></script>
+    <script src="../shared/cotacao.js"></script>
+    <script src="resumo.js"></script>
   </body>
 </html>

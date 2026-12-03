@@ -133,7 +133,7 @@
 
                 <div class="resultados-grid">
                     <div class="res-card ok" id="cardOrcamento">
-                        <div class="res-icone" aria-hidden="true">✓</div>
+                        <div class="res-icone res-icone-estado" aria-hidden="true"></div>
                         <div>
                             <span class="res-titulo" id="resultadoTitulo">Orçamento viável</span>
                             <span class="res-sub" id="resultadoSub">—</span>
@@ -154,7 +154,7 @@
                         </div>
                     </div>
                     <div class="res-card ok" id="cardEstresse">
-                        <div class="res-icone" aria-hidden="true">📉</div>
+                        <div class="res-icone res-icone-estado" aria-hidden="true"></div>
                         <div>
                             <span class="res-titulo">Se o câmbio disparar</span>
                             <span class="res-sub" id="estresseSub">—</span>
@@ -252,6 +252,7 @@
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="../shared/cotacao.js"></script>
     <script src="financeiro.js"></script>
     <script src="../shared/navbar.js"></script>
     <script src="../shared/chat.js"></script>
