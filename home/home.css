@@ -55,11 +55,13 @@ body {
 
 /* HERO SECTION */
 .hero {
-  min-height: 100vh;
+  /* Conteúdo começa logo abaixo do menu (antes: altura da tela inteira e centralizado,
+     o que empurrava o título para baixo em telas de 1366x768) */
+  min-height: auto;
   position: relative;
   display: flex;
-  align-items: center;
-  padding: 120px 80px 60px 80px;
+  align-items: flex-start;
+  padding: 32px 80px 48px 80px; /* o menu já ocupa o espaço acima: 32px bastam */
   
   /* --- CORREÇÕES ADICIONADAS AQUI --- */
   overflow: hidden; 
@@ -104,7 +106,7 @@ body {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
   gap: 50px;
-  align-items: center;
+  align-items: start;
 }
 
 .tag-badge {
@@ -116,19 +118,19 @@ body {
   border-radius: 20px;
   font-size: 0.8rem;
   font-weight: 600;
-  margin-bottom: 20px;
+  margin-bottom: 14px;
 }
 
 .hero-content h1 {
   font-size: clamp(2.5rem, 4vw, 3.8rem);
   line-height: 1.1;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   font-weight: 700;
   color: #ffffff;
 }
 
 .hero-content span { color: #ff7a00; }
-.hero-content p { color: #d1d5db; font-size: 1.1rem; margin-bottom: 35px; line-height: 1.6; }
+.hero-content p { color: #d1d5db; font-size: 1.1rem; margin-bottom: 26px; line-height: 1.6; }
 
 .botoes { display: flex; gap: 15px; }
 
@@ -163,13 +165,13 @@ body {
 .btn-secondary:hover { background: rgba(255, 255, 255, 0.2); }
 
 /* DASHBOARD WIDGETS */
-.hero-dashboard { display: flex; flex-direction: column; gap: 20px; }
+.hero-dashboard { display: flex; flex-direction: column; gap: 12px; }
 
 .dash-card {
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: 16px;
-  padding: 20px 24px;
+  padding: 14px 20px;
   backdrop-filter: blur(16px);
   box-shadow: var(--shadow-card);
 }
@@ -341,18 +343,25 @@ body {
 .conv-resultado { font-size: 1.35rem; word-break: break-word; }
 .conv-resultado.conv-erro { font-size: 1.05rem; color: var(--text-secondary); }
 
-.dash-titulo { font-size: 1.05rem; font-weight: 600; color: var(--text-main); margin-bottom: 8px; }
-.dash-lista { list-style: none; margin-bottom: 12px; }
-.dash-lista li { font-size: 0.85rem; color: var(--text-secondary); padding: 2px 0 2px 18px; position: relative; }
-.dash-lista li::before { content: "✓"; position: absolute; left: 0; color: var(--accent-green); font-weight: 700; }
-.dash-embreve { font-size: 0.85rem; color: var(--text-main); margin-bottom: 12px; }
+/* Conversor mais compacto */
+.conversor .card-topo { margin-bottom: 8px; }
+.conversor .conv-linha { margin-bottom: 8px; }
+.conversor .conv-linha input, .conversor .conv-linha select { padding: 7px 9px; }
+.conversor .desc-stat { font-size: 0.78rem; margin-bottom: 10px; }
+
+/* Cartões enxutos: título + uma linha + botão ao lado */
+.dash-cabeca { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.dash-titulo { font-size: 1.02rem; font-weight: 600; color: var(--text-main); }
+.dash-corpo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.dash-linha { font-size: 0.85rem; color: var(--text-secondary); }
+.dash-embreve { font-size: 0.78rem; color: var(--text-main); margin-top: 6px; }
 .selo-embreve {
   display: inline-block; margin-right: 6px; padding: 2px 8px; border-radius: 6px;
   border: 1px dashed var(--primary-orange); color: var(--primary-orange);
   font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
 }
 .dash-btn {
-  display: inline-block; margin-bottom: 14px; padding: 8px 14px; border-radius: 10px;
+  display: inline-block; flex-shrink: 0; padding: 8px 14px; border-radius: 10px;
   background: var(--primary-orange); color: #fff; font-size: 0.85rem; font-weight: 600; text-decoration: none;
 }
 .dash-btn:hover { background: var(--primary-orange-hover); }
@@ -380,4 +389,5 @@ body {
   #container-universidades.cards { grid-template-columns: 1fr; }
   .conv-linha { grid-template-columns: 1fr auto 1fr; }
   .conv-linha input { grid-column: 1 / -1; }
+  .dash-corpo { flex-wrap: wrap; }
 }

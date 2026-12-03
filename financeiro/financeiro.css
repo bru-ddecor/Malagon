@@ -933,3 +933,22 @@ input[type="range"]:focus-visible {
 .res-card.ok .res-icone-estado::before     { content: "✓"; }
 .res-card.alerta .res-icone-estado::before { content: "!"; }
 .res-card.perigo .res-icone-estado::before { content: "✕"; }
+
+/* =============================================
+   CÂMBIO ESTIMADO (API fora do ar): aviso em destaque
+   Aparece quando a tela usa as cotações fixas de reserva (CAMBIO_FALLBACK).
+   ============================================= */
+.page-header .cambio-box.cambio-estimada {
+    border: 2px solid #ff9800;
+    background: rgba(255, 152, 0, 0.16);
+}
+.page-header .cambio-box.cambio-estimada .cambio-sub {
+    color: #ffb547;
+    font-weight: 700;
+    font-size: 12px;
+}
+[data-theme="light"] .page-header .cambio-box.cambio-estimada {
+    border-color: #e07b00;
+    background: #fff1dc;
+}
+[data-theme="light"] .page-header .cambio-box.cambio-estimada .cambio-sub { color: #a85a00; }
